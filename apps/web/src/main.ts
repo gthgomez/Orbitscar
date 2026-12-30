@@ -417,7 +417,17 @@ function onFrame(now: number): void {
   }
   const currentTick = Math.min(replay.input.maxDurationTicks, elapsedTicks);
   const done = currentTick >= replay.result.durationTicks;
-  if (eventIndex !== replay.eventIndex || done !== replay.done || currentTick !== replay.currentTick) { session = { ...session, replay: { ...replay, eventIndex, done, currentTick } }; if (eventIndex !== replay.eventIndex && !colony.reports.some((report) => report.attemptId === replay.attemptId)) persistActiveBattle(true); if (eventIndex !== replay.eventIndex || done) { if (currentTick - lastUiReplayTick >= 30 || done) { lastUiReplayTick = Math.min(currentTick, replay.result.durationTicks); refresh(); } } }
+  if (eventIndex !== replay.eventIndex || done !== replay.done || currentTick !== replay.currentTick) {
+    // Refresh the DOM readout promptly when a consequential event crosses (shot,
+    // loss, deployment, ability) instead of only once per second; otherwise settle
+    // for a calm 15-tick cadence. The canvas itself redraws every frame in both
+    // effects modes (see scene.ts), so sub-400ms events stay perceptible there.
+    const crossed = replay.result.events.slice(replay.eventIndex, eventIndex);
+    const consequential = crossed.some((event) => event.type === "defense_fired" || event.type === "unit_destroyed" || event.type === "defense_destroyed" || event.type === "deployed" || event.type === "ability");
+    session = { ...session, replay: { ...replay, eventIndex, done, currentTick } };
+    if (eventIndex !== replay.eventIndex && !colony.reports.some((report) => report.attemptId === replay.attemptId)) persistActiveBattle(true);
+    if (eventIndex !== replay.eventIndex || done) { if (consequential || currentTick - lastUiReplayTick >= 15 || done) { lastUiReplayTick = Math.min(currentTick, replay.result.durationTicks); refresh(); } }
+  }
 }
 
 function handleAction(action: string): void {
@@ -481,20 +491,30 @@ function handleAction(action: string): void {
   if (action === "commander-ability") { activateCommander(); return; }
   if (action === "resolve-battle") { resolveBattle(); return; }
   if (action === "report") { session = showReport(session); refresh(); return; }
-  if ((action === "replay-current" || action === "replay-first-contact") && session.replay) {
+  if ((action === "replay-current" || action === "replay-first-contact" || action === "replay-decisive") && session.replay) {
     // Revisit the decisive exchange on the same deterministic attempt. Orders issued
     // during a re-watch are recorded like live orders; settlement still happens once.
     const replay = session.replay;
     let startTick = 0;
+    let label = "Replaying this attempt from the start.";
     if (action === "replay-first-contact") {
       const firstShot = replay.result.events.find((event) => event.type === "defense_fired") ?? replay.result.events.find((event) => event.type === "defense_aimed");
       startTick = firstShot ? Math.max(0, firstShot.tick - 60) : 0;
+      label = startTick > 0 ? `Replaying from tick ${startTick}, just before first contact.` : label;
+    } else if (action === "replay-decisive") {
+      // Same derivation as the report analysis: core kill on a win, else final loss.
+      const coreIds = new Set(replay.input.structures.filter((structure) => content.buildings[structure.buildingId]?.targetTags.includes("core")).map((structure) => structure.id));
+      const coreKill = replay.result.events.find((event) => event.type === "defense_destroyed" && event.entityId !== undefined && coreIds.has(event.entityId));
+      const losses = replay.result.events.filter((event) => event.type === "unit_destroyed" || event.type === "defense_destroyed");
+      const decisive = replay.result.winner === "attacker" && coreKill ? coreKill : losses[losses.length - 1];
+      startTick = decisive ? Math.max(0, decisive.tick - 60) : 0;
+      label = decisive ? `Replaying from tick ${startTick}, just before the decisive exchange at tick ${decisive.tick}.` : label;
     }
     const restarted = { ...replay, startedAt: performance.now() - (startTick / 30) * 1000 };
     session = { ...session, replay: replayToTick(restarted, startTick) };
     lastUiReplayTick = -1;
     setMode("battle");
-    setNotice(startTick > 0 ? `Replaying from tick ${startTick}, just before first contact.` : "Replaying this attempt from the start.");
+    setNotice(label);
     return;
   }
   if (action === "retreat") { retreat(); return; }

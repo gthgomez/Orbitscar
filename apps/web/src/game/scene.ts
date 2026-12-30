@@ -56,7 +56,7 @@ export class OrbitscarScene extends Phaser.Scene {
   private dragStart?: { x: number; y: number; scrollX: number; scrollY: number };
   private pinchDistance?: number;
   private preview?: OrbitscarPosition;
-  private lastBattleDrawAt = 0;
+  private drawCount = 0;
   private units = new Map<string, UnitView>();
   private structureHealth = new Map<string, number>();
   private defenseLocks = new Map<string, string>();
@@ -68,6 +68,8 @@ export class OrbitscarScene extends Phaser.Scene {
   constructor(bridge: SceneBridge) { super("OrbitscarScene"); this.bridge = bridge; }
   preload(): void { for (const [key, path] of Object.entries(ART_PATHS)) this.load.svg(key, path); }
   create(): void {
+    // Test hook (also useful for perf diagnosis): world redraw count per unit time.
+    (globalThis as unknown as { __orbitscarDrawCount?: () => number }).__orbitscarDrawCount = () => this.drawCount;
     this.world = this.add.graphics();
     this.world.setDepth(0);
     if (this.textures.exists("orbitscar-backdrop-colony")) { this.colonyBackdrop = this.add.image(ARENA.width / 2, ARENA.height / 2, "orbitscar-backdrop-colony").setDisplaySize(ARENA.width, ARENA.height).setDepth(-5).setAlpha(.9); }
@@ -84,7 +86,15 @@ export class OrbitscarScene extends Phaser.Scene {
     this.scale.on("resize", () => this.updateCameraZoom());
     this.draw();
   }
-  update(): void { this.bridge.onFrame(performance.now()); const now = performance.now(); if (this.bridge.isReducedMotion() && this.bridge.getMode() === "battle" && now - this.lastBattleDrawAt < 400) return; this.lastBattleDrawAt = now; this.draw(); }
+  update(): void {
+    this.bridge.onFrame(performance.now());
+    // Redraw every frame in both effects modes. Reduced motion cuts decoration
+    // (tracer length, pulses, flashes — see drawBattle/drawColony), never the
+    // update rate: throttling battle redraws to 400ms hid shots that live for
+    // ~200ms of replay time and made movement/jumps unreadable.
+    this.drawCount += 1;
+    this.draw();
+  }
   private worldPoint(pointer: Phaser.Input.Pointer): OrbitscarPosition { const point = this.cameras.main.getWorldPoint(pointer.x, pointer.y); return { x: point.x, y: point.y }; }
   private pointerDistance(): number { return Phaser.Math.Distance.Between(this.input.pointer1.x, this.input.pointer1.y, this.input.pointer2.x, this.input.pointer2.y); }
   private updateCameraZoom(): void {
@@ -101,7 +111,9 @@ export class OrbitscarScene extends Phaser.Scene {
     let currentTick = 0;
     let ability: { tick: number; targetId?: string } | undefined;
     for (const structure of replay.input.structures) this.structureHealth.set(structure.id, structure.currentHealth ?? this.bridge.content.buildings[structure.buildingId].maxHealth * (1 + ((structure.level ?? 1) - 1) * .25));
-    const structureCenter = (id: string): OrbitscarPosition | undefined => { const structure = replay.input.structures.find((entry) => entry.id === id); if (!structure) return undefined; const fp = this.bridge.content.buildings[structure.buildingId].footprint; return { x: structure.position.x + fp[0] * GRID / 2, y: structure.position.y + fp[1] * GRID / 2 }; };
+    const centers = new Map<string, OrbitscarPosition>();
+    for (const structure of replay.input.structures) { const fp = this.bridge.content.buildings[structure.buildingId].footprint; centers.set(structure.id, { x: structure.position.x + fp[0] * GRID / 2, y: structure.position.y + fp[1] * GRID / 2 }); }
+    const structureCenter = (id: string): OrbitscarPosition | undefined => centers.get(id);
     for (const event of events) {
       currentTick = Math.max(currentTick, event.tick);
       if (event.type === "defense_aimed" && event.entityId && event.targetId) this.defenseLocks.set(event.entityId, event.targetId);
@@ -268,10 +280,13 @@ export class OrbitscarScene extends Phaser.Scene {
     if (replay && applied) {
       const { shots, currentTick, ability } = applied;
       // Tracers for shots fired in the last few replay ticks — synchronized to the replay clock, not wall time.
+      // Reduced motion shortens the tracer's life (still drawn every frame, still aimed
+      // at the real victim) instead of throttling whole-frame redraws.
+      const reducedBattle = this.bridge.isReducedMotion();
       for (const shot of shots) {
         const age = currentTick - shot.tick;
-        if (age < 0 || age > 6) continue;
-        const alpha = .95 - age * .14;
+        if (age < 0 || age > (reducedBattle ? 3 : 6)) continue;
+        const alpha = reducedBattle ? .8 : .95 - age * .14;
         this.world.lineStyle(2, shot.hostile ? 0xffb45f : 0x9be8ff, alpha).lineBetween(shot.from.x, shot.from.y, shot.to.x, shot.to.y);
       }
       for (const [id, unit] of this.units) {

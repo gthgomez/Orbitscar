@@ -67,6 +67,54 @@ units, Ram Walker and Needle Drone have layered art; battle/colony footprints ar
 true footprint size with the range ring from the same origin the resolver uses. A browser
 regression test samples the relay's canvas pixels and fails if it ever renders black/flat again.
 
+## First Light 2.0 — the small-force warning was overgeneralized
+
+Reproducible with `pnpm trials` (fixed seeds 1,2,3,4,5,42,777,10000; same resolver).
+The previous army screen claimed any force of capacity ≤4 against ≥2 scouted weapons
+"lost every trial" and that filling the budget "broke through". Matched reruns falsify
+both halves:
+
+| Plan (Cinder Yard, no commander unless noted) | Wins | Avg casualties |
+| --- | --- | --- |
+| 3× Line Rigger WEST (recorded plan) | 0/8 | 3.0 |
+| 3× Line Rigger NORTH | 2/8 | 2.1 |
+| 2× Rigger + 2× Marksman WEST (cap 4) | **8/8** | 2.0 |
+| 2× Rigger + 2× Marksman NORTH (cap 4) | 0/8 | 4.0 |
+| 3× Pulse Marksman WEST (cap 3) | **8/8** | 0.0 |
+| 3× Pulse Marksman NORTH (cap 3) | 0/8 | 3.0 |
+| 4× Line Rigger NORTH (cap 4) | **8/8** | 1.0 |
+| 4× Line Rigger WEST (cap 4) | 0/8 | 4.0 |
+| 10× Line Rigger NORTH (cap 10) | 8/8 | 0.0 |
+| 5+5 NORTH, Ion Kade @tick 30 | 8/8 | 0.0 |
+| 5+5 NORTH, Ion Kade @tick 300 | 8/8 | 1.0 |
+| GLASS-SPINE 10× Line Rigger WEST (cap 10) | **0/8** | 10.0 |
+| GLASS-SPINE 5+5 WEST + Ion @30 | 8/8 | 5.4 |
+| DRIFT-LODE (no defenses) 1× Line Rigger WEST | 8/8 | 0.0 |
+
+Same-capacity forces flip from 8/8 to 0/8 with approach alone, and a full-capacity
+rigger-only force still loses 0/8 at Glass Spine. The army screen now shows measured
+Cinder numbers only for Cinder Yard, composition advice derived from scouted ranges
+and counters everywhere else, and explicitly makes no trial claim for unmeasured
+targets/rosters.
+
+Commander timing (measured, resolver semantics): a weapon fires on the same tick it
+first acquires a target (`defense_aimed` → `defense_fired` delta 0, verified at
+Cinder and Glass Spine) — there is no wind-up reaction window before the first hit.
+Follow-up shots are cadence-spaced (Arc 24 ticks, Scatter 18). Ion Kade @30 on
+5+5 NORTH cut average casualties 1.0 → 0.0 vs no commander; @300 did not. Mara Voss
+or Ion @30 does not rescue 3 Riggers WEST (still 0/8). Guidance now teaches: scout
+and choose approach/mix before deploying; activate the 180-tick commander window at
+first contact to cover follow-up shots.
+
+Straight-line exposure vs real routes: deployment exposure measures a straight line
+from spawn to the nearest weapon's northwest corner. Actual squads BFS-route around
+alive structures toward their nearest priority target (defenses first for
+Riggers/Marksmen), stepping axis-aligned. At Cinder the EAST straight line spends
+~0px in other rings, yet a real 3-Rigger EAST squad's movement events spent 54 ticks
+inside the Arc ring and 66 inside the Scatter ring before first attack. The
+deployment screen labels this explicitly; the suggested approach is a hint, not a
+route prediction.
+
 ## What did not change
 
 `packages/content/data/orbitscar-v0/balance.json` and the simulation are untouched, so all

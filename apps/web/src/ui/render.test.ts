@@ -90,6 +90,23 @@ describe("first-session UI and scouting", () => {
     expect(html).toContain("Vulnerable to Arc Projector");
   });
 
+  it("gives composition-aware army advice without generalizing one losing trial to every small force", () => {
+    const colony = recordColonyScout(createColony("advice", content), "cinder-yard", content);
+    const session = { ...createGameSession(), mode: "army" as const, plan: { ...createGameSession().plan, selectedArmy: { line_rigger: 2, pulse_marksman: 2 } } };
+    const html = render({ colony, session });
+    expect(html).not.toContain("lost every trial against this relay profile");
+    expect(html).toContain("3 Riggers WEST 0/8");
+    expect(html).toContain("2 Riggers + 2 Marksmen WEST 8/8");
+    expect(html).toContain("Scatter Coil splash (90) punishes clustered Riggers");
+    // Unmeasured relay: geometry advice only, no invented trial statistics.
+    const glassSession = { ...createGameSession(), mode: "army" as const, plan: { ...createGameSession().plan, selectedArmy: { line_rigger: 3 } } };
+    const glassColony = { ...createColony("advice-glass", content), scoutedTargets: ["glass-spine"] };
+    const glassHtml = render({ colony: glassColony, session: glassSession, selectedTarget: content.encounters["glass-spine"] });
+    expect(glassHtml).toContain("No matched-trial claim is made for this target/roster");
+    expect(glassHtml).not.toContain("lost every trial against this relay profile");
+    expect(glassHtml).toContain("Arc Projector (260) outranges Line Riggers (34)");
+  });
+
   it("shows event-derived casualties, disabled defenses, and salvage during a live attack", () => {
     const fixture = JSON.parse(readFileSync(resolve("fixtures/battle_fixture.json"), "utf8"));
     const base = parseOrbitscarBattleScenario(fixture, content);
@@ -154,7 +171,9 @@ describe("first-session UI and scouting", () => {
     const trained = { ...createColony("starter", content), completedObjectives: ["first-defense"] };
     const html = render({ colony: trained, session: createGameSession() });
     expect(html).toContain("Train a starter force");
-    expect(html).toContain("fill most of the 10-capacity budget");
+    expect(html).toContain("covering most of the 10-capacity budget");
+    expect(html).toContain("3 Riggers from WEST lost 8/8");
+    expect(html).not.toContain("spend your commander charge while weapons wind up");
     expect(html).toContain('data-action="train:pulse_marksman"');
     expect(html).not.toContain("Train three starter units");
   });

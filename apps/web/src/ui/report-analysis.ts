@@ -5,6 +5,9 @@ export type BattleReportAnalysis = {
   recordedFacts: string[];
   /** Tactical suggestions derived from the recorded facts above. Always presented separately from observed facts in the UI. */
   suggestions: string[];
+  /** Tick of the decisive exchange for replay: core destruction on a win, otherwise the last recorded loss/structure kill. */
+  decisiveTick: number;
+  decisiveLabel: string;
 };
 
 type ReportKind = "attack" | "defense";
@@ -20,6 +23,24 @@ function entityName(id: string, target: OrbitscarEncounterDefinition, content: O
 
 function topByAmount(entries: Map<string, number> | undefined): [string, number] | undefined {
   return entries ? [...entries].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0] : undefined;
+}
+
+/**
+ * Decisive exchange for replay, derived only from recorded events: the core kill on a
+ * win, else the final unit loss (wipe), else the final structure kill. This is later
+ * than first contact in most full-budget fights, so replaying only from first contact
+ * can miss the exchange that actually decided the sortie.
+ */
+function decisiveExchange(result: OrbitscarBattleResult, target: OrbitscarEncounterDefinition, content: OrbitscarContent): { decisiveTick: number; decisiveLabel: string } {
+  const coreIds = new Set(target.structures.filter((structure) => content.buildings[structure.buildingId]?.targetTags.includes("core")).map((structure) => structure.id));
+  const coreKill = result.events.find((event) => event.type === "defense_destroyed" && event.entityId !== undefined && coreIds.has(event.entityId));
+  if (result.winner === "attacker" && coreKill) return { decisiveTick: coreKill.tick, decisiveLabel: "command core destroyed" };
+  const unitLosses = result.events.filter((event) => event.type === "unit_destroyed");
+  if (unitLosses.length > 0 && result.winner !== "attacker") return { decisiveTick: unitLosses[unitLosses.length - 1].tick, decisiveLabel: "final unit lost" };
+  const structureKills = result.events.filter((event) => event.type === "defense_destroyed");
+  if (structureKills.length > 0) return { decisiveTick: structureKills[structureKills.length - 1].tick, decisiveLabel: "final structure destroyed" };
+  if (unitLosses.length > 0) return { decisiveTick: unitLosses[unitLosses.length - 1].tick, decisiveLabel: "final unit lost" };
+  return { decisiveTick: 0, decisiveLabel: "battle start" };
 }
 
 export function analyzeBattleReport(
@@ -95,8 +116,16 @@ export function analyzeBattleReport(
       if (event.type === "defense_fired") { firstShot = event; break; }
     }
     if (acquisition?.entityId && acquisition.targetId && firstShot) {
-      const reinforcement = result.events.find((event) => event.type === "deployed" && event.tick > acquisition!.tick && event.tick <= firstShot!.tick);
-      facts.push(`${entityName(acquisition.entityId, target, content)} acquired ${friendlyName(acquisition.targetId)} at tick ${acquisition.tick} and first hit at tick ${firstShot.tick}${reinforcement ? `; a reinforcement arrived during that wind-up at tick ${reinforcement.tick}` : ""}.`);
+      // The resolver fires on the acquisition tick whenever the weapon cadence is ready
+      // (always true for a weapon's first-ever lock), so a first lock has no reaction
+      // window. A longer aim-to-shot gap only occurs on a re-lock while cadence is pending.
+      const gap = firstShot.tick - acquisition.tick;
+      if (gap <= 0) {
+        facts.push(`${entityName(acquisition.entityId, target, content)} acquired ${friendlyName(acquisition.targetId)} at tick ${acquisition.tick} and fired the same tick — that first hit allows no reaction before it lands; later shots are spaced by weapon cadence.`);
+      } else {
+        const reinforcement = result.events.find((event) => event.type === "deployed" && event.tick > acquisition.tick && event.tick <= firstShot.tick);
+        facts.push(`${entityName(acquisition.entityId, target, content)} acquired ${friendlyName(acquisition.targetId)} at tick ${acquisition.tick} and first hit at tick ${firstShot.tick} (${gap} ticks later, while its cadence was pending)${reinforcement ? `; a reinforcement arrived during that interval at tick ${reinforcement.tick}` : ""}.`);
+      }
     }
     if (result.retreated) facts.push("The force retreated; surviving units remain available for another sortie.");
     else {
@@ -109,19 +138,19 @@ export function analyzeBattleReport(
 
     const suggestions: string[] = [];
     const openingCapacity = result.deploymentUsage[0]?.capacityUsed ?? 0;
-    if (!ability && !result.retreated) suggestions.push("Your commander charge went unused. Activating it while a weapon is winding up on your squad (the amber lock brackets) can change the trade — the ability event is recorded either way.");
+    if (!ability && !result.retreated) suggestions.push("Your commander charge went unused. Its window lasts 180 ticks, so activating it as first contact begins covers many follow-up shots — but the first hit on acquisition is instant and cannot be dodged, so approach and composition matter more than reflex timing.");
     if (topDefense) {
       const structure = target.structures.find((entry) => entry.id === topDefense[0]);
       const defenseId = structure ? content.buildings[structure.buildingId].defenseId : undefined;
       if (defenseId === "scatter_coil") suggestions.push("The Scatter Coil's splash damages nearby units. Try an approach where your squad meets one weapon at a time, and commit reinforcements on a different lane instead of clustering.");
-      else if (defenseId === "arc_projector") suggestions.push("The Arc Projector engages from 260 range. A closer spawn, a commander charge timed to the lock, or killing it before it cycles shots all cut the exposure shown in the facts above.");
+      else if (defenseId === "arc_projector") suggestions.push("The Arc Projector engages from 260 range and fires the tick it locks. A closer spawn (inside its ring), a screen in front of your Marksmen, or a commander charge activated at first contact to cover follow-up shots all cut the exposure shown in the facts above.");
       else if (defenseId === "snare_lattice") suggestions.push("The Snare Lattice targets air units. A ground-only force avoids its fire entirely on this relay.");
       else suggestions.push(`Most damage came from ${entityName(topDefense[0], target, content)}. Scout its range ring on the deployment screen and pick the approach that enters the fewest rings.`);
     }
     if (!result.retreated && result.winner !== "attacker" && openingCapacity > 0 && openingCapacity < 10) suggestions.push(`Your opening wave used ${openingCapacity}/10 capacity. Bringing a fuller force is the simplest change to test next — compare casualties and salvage, not just the win.`);
     if (result.retreated) suggestions.push("Withdrawal keeps every survivor and forfeits salvage. Re-entering with the scouted least-exposed approach is the natural next test.");
     if (result.winner === "attacker" && Object.keys(result.loot).length === 0) suggestions.push("The core fell but no salvage was paid: salvage comes only from destroyed resource structures. Destroying the extractor pays the pool shown on the target screen.");
-    return { recordedFacts: facts, suggestions };
+    return { recordedFacts: facts, suggestions, ...decisiveExchange(result, target, content) };
   }
 
   const topDefense = topByAmount(defenseDamage);
@@ -137,5 +166,5 @@ export function analyzeBattleReport(
   const suggestions: string[] = [];
   if (mostDamagedStructure) suggestions.push(`Repair ${entityName(mostDamagedStructure[0], target, content)} before the next raid — the damage above is already applied to your colony buildings.`);
   if (topDefense) suggestions.push(`${entityName(topDefense[0], target, content)} carried the defense. Another defense module covering a different approach lane is the natural upgrade to test.`);
-  return { recordedFacts: facts, suggestions };
+  return { recordedFacts: facts, suggestions, ...decisiveExchange(result, target, content) };
 }
