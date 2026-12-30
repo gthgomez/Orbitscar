@@ -6,9 +6,8 @@ with fresh browser contexts and no injected saves, gifted resources, or debug
 wins. Before frames are the inherited PR head `d6e7c06` build; after frames are
 this revision, same journey steps, viewports, and HUD state. Full-resolution
 captures and the continuous HUD-on journey recording (19 MB WebM) are kept in
-the private mission evidence folder (`/tmp/opencode/fl2/` on the build host:
-`before/`, `after3/`, `journey/`, `sizes/`); repo frames below are downscaled
-copies for review without video input.
+the private mission evidence folder, not committed; repo frames below are
+downscaled copies for review without video input.
 
 | Frame | What it shows |
 | --- | --- |
