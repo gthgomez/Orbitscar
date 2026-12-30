@@ -1,4 +1,4 @@
-export type SoundCue = "ui" | "deploy" | "impact" | "ability" | "victory" | "defeat";
+export type SoundCue = "ui" | "deploy" | "impact" | "ability" | "victory" | "defeat" | "warning";
 
 const CUES: Record<SoundCue, { start: number; end: number; duration: number; volume: number; type: OscillatorType }> = {
   ui: { start: 560, end: 720, duration: 0.07, volume: 0.035, type: "sine" },
@@ -7,6 +7,7 @@ const CUES: Record<SoundCue, { start: number; end: number; duration: number; vol
   ability: { start: 480, end: 820, duration: 0.22, volume: 0.05, type: "sine" },
   victory: { start: 520, end: 780, duration: 0.32, volume: 0.045, type: "triangle" },
   defeat: { start: 320, end: 180, duration: 0.28, volume: 0.045, type: "triangle" },
+  warning: { start: 880, end: 660, duration: 0.16, volume: 0.05, type: "square" },
 };
 
 export function createSoundPlayer(createContext: () => AudioContext = () => new AudioContext()): (cue: SoundCue, muted: boolean) => void {

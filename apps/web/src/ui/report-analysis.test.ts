@@ -36,6 +36,16 @@ function result(events: OrbitscarBattleResult["events"]): OrbitscarBattleResult 
 }
 
 describe("battle report analysis", () => {
+  it("separates suggestions from recorded facts and names the unused commander charge", () => {
+    const report = analyzeBattleReport(result([
+      { sequence: 1, tick: 0, type: "unit_damaged", entityId: "needle_drone#0", targetId: "scatter", value: 9, remainingHealth: 9 },
+      { sequence: 2, tick: 1, type: "unit_destroyed", entityId: "needle_drone#0", targetId: "scatter", value: 9, remainingHealth: 0 },
+    ]), "attack", content.encounters["glass-spine"], content);
+    expect(report.recordedFacts.join(" ")).not.toContain("splash damages nearby");
+    expect(report.suggestions.join(" ")).toContain("Scatter Coil's splash damages nearby units");
+    expect(report.suggestions.join(" ")).toContain("commander charge went unused");
+  });
+
   it("records a reinforcement arriving during a defense wind-up", () => {
     const report = analyzeBattleReport(result([
       { sequence: 1, tick: 0, type: "defense_aimed", entityId: "arc", targetId: "line_rigger#1" },

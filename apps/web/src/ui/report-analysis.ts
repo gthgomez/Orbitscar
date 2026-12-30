@@ -3,6 +3,8 @@ import type { OrbitscarBattleResult } from "@orbitscar/simulation";
 
 export type BattleReportAnalysis = {
   recordedFacts: string[];
+  /** Tactical suggestions derived from the recorded facts above. Always presented separately from observed facts in the UI. */
+  suggestions: string[];
 };
 
 type ReportKind = "attack" | "defense";
@@ -105,7 +107,21 @@ export function analyzeBattleReport(
       facts.push(`${casualties} attacker casualties were recorded; ${returned} deployed units returned and ${reserves} remained in reserve.`);
     }
 
-    return { recordedFacts: facts };
+    const suggestions: string[] = [];
+    const openingCapacity = result.deploymentUsage[0]?.capacityUsed ?? 0;
+    if (!ability && !result.retreated) suggestions.push("Your commander charge went unused. Activating it while a weapon is winding up on your squad (the amber lock brackets) can change the trade — the ability event is recorded either way.");
+    if (topDefense) {
+      const structure = target.structures.find((entry) => entry.id === topDefense[0]);
+      const defenseId = structure ? content.buildings[structure.buildingId].defenseId : undefined;
+      if (defenseId === "scatter_coil") suggestions.push("The Scatter Coil's splash damages nearby units. Try an approach where your squad meets one weapon at a time, and commit reinforcements on a different lane instead of clustering.");
+      else if (defenseId === "arc_projector") suggestions.push("The Arc Projector engages from 260 range. A closer spawn, a commander charge timed to the lock, or killing it before it cycles shots all cut the exposure shown in the facts above.");
+      else if (defenseId === "snare_lattice") suggestions.push("The Snare Lattice targets air units. A ground-only force avoids its fire entirely on this relay.");
+      else suggestions.push(`Most damage came from ${entityName(topDefense[0], target, content)}. Scout its range ring on the deployment screen and pick the approach that enters the fewest rings.`);
+    }
+    if (!result.retreated && result.winner !== "attacker" && openingCapacity > 0 && openingCapacity < 10) suggestions.push(`Your opening wave used ${openingCapacity}/10 capacity. Bringing a fuller force is the simplest change to test next — compare casualties and salvage, not just the win.`);
+    if (result.retreated) suggestions.push("Withdrawal keeps every survivor and forfeits salvage. Re-entering with the scouted least-exposed approach is the natural next test.");
+    if (result.winner === "attacker" && Object.keys(result.loot).length === 0) suggestions.push("The core fell but no salvage was paid: salvage comes only from destroyed resource structures. Destroying the extractor pays the pool shown on the target screen.");
+    return { recordedFacts: facts, suggestions };
   }
 
   const topDefense = topByAmount(defenseDamage);
@@ -118,5 +134,8 @@ export function analyzeBattleReport(
   if (mostDamagedStructure) facts.push(`${entityName(mostDamagedStructure[0], target, content)} took ${mostDamagedStructure[1]} recorded damage${topAttacker ? ` from ${friendlyName(topAttacker[0])}` : ""}.`);
   else facts.push("No colony structure took recorded damage.");
   facts.push(`${Object.values(result.attackerCasualties).reduce((sum, count) => sum + count, 0)} raider casualties were recorded.`);
-  return { recordedFacts: facts };
+  const suggestions: string[] = [];
+  if (mostDamagedStructure) suggestions.push(`Repair ${entityName(mostDamagedStructure[0], target, content)} before the next raid — the damage above is already applied to your colony buildings.`);
+  if (topDefense) suggestions.push(`${entityName(topDefense[0], target, content)} carried the defense. Another defense module covering a different approach lane is the natural upgrade to test.`);
+  return { recordedFacts: facts, suggestions };
 }

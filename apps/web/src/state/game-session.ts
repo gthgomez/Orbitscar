@@ -15,6 +15,72 @@ export const zonePositions: Record<Zone, OrbitscarPosition> = {
   east: { x: 1080, y: 400 },
 };
 
+/**
+ * Camera center offset so the DOM command panel (left side on wide screens,
+ * bottom sheet on narrow screens) does not hide the colony core or the
+ * western approach. Pure and shared with the browser tests so their
+ * world-to-screen taps stay matched to the live camera.
+ */
+export function cameraCenter(width: number): OrbitscarPosition {
+  if (width >= 760) return { x: 600 - 170, y: 400 };
+  return { x: 600, y: 400 + 120 };
+}
+
+export type ApproachStructure = { id: string; buildingId: string; position: OrbitscarPosition; level?: number };
+export type ApproachExposure = {
+  zone: Zone;
+  /** Structures whose weapon ring contains the zone spawn point (range measured from the structure position, exactly as the resolver acquires targets). */
+  spawnInRanges: string[];
+  /** Nearest weapon structure to the spawn point, if any. */
+  nearestDefenseId?: string;
+  distanceToNearest?: number;
+  /** Approximate straight-line distance spent inside other weapons' rings on the way to the nearest weapon site. An estimate of geometry only — actual routes follow target priority and obstacle routing. */
+  exposurePx: number;
+};
+
+export function approachExposures(
+  structures: readonly ApproachStructure[],
+  defenses: Readonly<Record<string, { range: number } | undefined>>,
+  buildings: Readonly<Record<string, { defenseId?: string } | undefined>>,
+): ApproachExposure[] {
+  const weapons = structures.flatMap((structure) => {
+    const defenseId = buildings[structure.buildingId]?.defenseId;
+    const range = defenseId === undefined ? undefined : defenses[defenseId]?.range;
+    if (defenseId === undefined || range === undefined) return [];
+    return [{ id: structure.id, x: structure.position.x, y: structure.position.y, range: range * (1 + ((structure.level ?? 1) - 1) * 0.05) }];
+  });
+  return (Object.keys(zonePositions) as Zone[]).map((zone) => {
+    const spawn = zonePositions[zone];
+    const spawnInRanges = weapons.filter((weapon) => Math.hypot(weapon.x - spawn.x, weapon.y - spawn.y) <= weapon.range).map((weapon) => weapon.id);
+    if (weapons.length === 0) return { zone, spawnInRanges, exposurePx: 0 };
+    const nearest = weapons.map((weapon) => ({ ...weapon, distance: Math.hypot(weapon.x - spawn.x, weapon.y - spawn.y) })).sort((a, b) => a.distance - b.distance || a.id.localeCompare(b.id))[0];
+    const others = weapons.filter((weapon) => weapon.id !== nearest.id);
+    const samples = 200;
+    let inside = 0;
+    for (let i = 0; i <= samples; i += 1) {
+      const t = i / samples;
+      const x = spawn.x + (nearest.x - spawn.x) * t;
+      const y = spawn.y + (nearest.y - spawn.y) * t;
+      if (others.some((weapon) => Math.hypot(weapon.x - x, weapon.y - y) <= weapon.range)) inside += 1;
+    }
+    return { zone, spawnInRanges, nearestDefenseId: nearest.id, distanceToNearest: Math.round(nearest.distance), exposurePx: Math.round((inside / (samples + 1)) * nearest.distance) };
+  });
+}
+
+/** Least-exposed approach by straight-line scout geometry: least time inside other rings, then closest weapon, then a spawn outside every ring. */
+export function recommendedZone(
+  structures: readonly ApproachStructure[],
+  defenses: Readonly<Record<string, { range: number } | undefined>>,
+  buildings: Readonly<Record<string, { defenseId?: string } | undefined>>,
+): Zone {
+  const ranked = approachExposures(structures, defenses, buildings).sort((a, b) =>
+    a.exposurePx - b.exposurePx ||
+    (a.distanceToNearest ?? Number.POSITIVE_INFINITY) - (b.distanceToNearest ?? Number.POSITIVE_INFINITY) ||
+    a.spawnInRanges.length - b.spawnInRanges.length ||
+    a.zone.localeCompare(b.zone));
+  return ranked[0]?.zone ?? "west";
+}
+
 export function createGameSession(): GameSession {
   return { mode: "colony", plan: { selectedArmy: {}, waveDraft: {}, selectedZone: "west", waves: [], abilityArmed: false } };
 }

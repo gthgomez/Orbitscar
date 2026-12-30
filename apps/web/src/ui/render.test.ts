@@ -135,6 +135,50 @@ describe("first-session UI and scouting", () => {
     expect(retreatHtml).not.toContain("Alloy 36 · Volatile 14 · Signal 6");
   });
 
+  it("preserves panel scroll across battle re-renders so orders stay reachable", () => {
+    const previous = { dataset: { screen: "battle" }, scrollTop: 640 } as unknown as HTMLElement;
+    const next = { dataset: {}, scrollTop: 0 } as unknown as HTMLElement;
+    let calls = 0;
+    const root = {
+      innerHTML: "",
+      querySelector: (selector: string) => selector === "section.content" ? (++calls === 1 ? previous : next) : null,
+      querySelectorAll: () => [],
+    } as unknown as HTMLElement;
+    const session = { ...createGameSession(), mode: "battle" as const, replay: undefined };
+    renderApp({ root, content, colony: createColony("scroll", content), selectedTarget: content.encounters["cinder-yard"], notice: "", session });
+    expect(next.scrollTop).toBe(640);
+    expect(root.innerHTML).toContain('data-screen="battle"');
+  });
+
+  it("steers the starter force toward filling the breach budget instead of three riggers", () => {
+    const trained = { ...createColony("starter", content), completedObjectives: ["first-defense"] };
+    const html = render({ colony: trained, session: createGameSession() });
+    expect(html).toContain("Train a starter force");
+    expect(html).toContain("fill most of the 10-capacity budget");
+    expect(html).toContain('data-action="train:pulse_marksman"');
+    expect(html).not.toContain("Train three starter units");
+  });
+
+  it("offers a retraining path when a wiped squad leaves no reserves", () => {
+    const colony = createColony("wiped", content);
+    colony.reports = [{ id: "r1", attemptId: "r1", createdAt: colony.createdAt, kind: "attack", result: { winner: "defender", victoryTier: "defeat", outcomeHash: "x", loot: {} } as never }];
+    const html = render({ colony, session: createGameSession() });
+    expect(html).toContain("Rebuild your force");
+    expect(html).toContain('data-action="train:line_rigger"');
+    const fresh = render({ colony: createColony("fresh2", content), session: createGameSession() });
+    expect(fresh).not.toContain("Rebuild your force");
+  });
+
+  it("discloses scouted approach exposure and marks the suggested zone at deployment", () => {
+    const colony = recordColonyScout(createColony("deploy-ui", content), "cinder-yard", content);
+    const session = { ...createGameSession(), mode: "deployment" as const, plan: { ...createGameSession().plan, selectedArmy: { line_rigger: 3 }, waveDraft: { line_rigger: 3 }, selectedZone: "north" as const } };
+    const html = render({ colony, session });
+    expect(html).toContain("Scouted approach exposure");
+    expect(html).toContain("suggested");
+    expect(html).toContain("spawns inside Arc range");
+    expect(html).toContain("straight approach spends ~0px inside other rings");
+  });
+
   it("requires settling an unarchived report before starting another attack", () => {
     const fixture = JSON.parse(readFileSync(resolve("fixtures/battle_fixture.json"), "utf8"));
     const input: OrbitscarBattleInput = parseOrbitscarBattleScenario(fixture, content);

@@ -43,7 +43,8 @@ test.describe.serial("Orbitscar vertical slice", () => {
     await sequence.locator('[data-action="build:arc_projector"]').click();
     await tapWorld(page, { x: 620, y: 120 });
     expect((await colonyState(page)).completedObjectives).toContain("first-defense");
-    await expect(sequence.locator("p strong")).toHaveText("Train three starter units");
+    await expect(sequence.locator("p strong")).toHaveText("Train a starter force");
+    await expect(sequence).toContainText("10-capacity");
     await expect(sequence).not.toContainText("Scout a relay");
     for (let i = 0; i < 3; i++) await sequence.locator('[data-action="train:line_rigger"]').click();
     await expect(sequence.locator("p strong")).toHaveText("Scout a relay");
@@ -467,5 +468,49 @@ test.describe.serial("Orbitscar vertical slice", () => {
     const settled = await colonyState(page);
     expect(settled.reports).toHaveLength(1);
     expect(settled.settings.reducedMotion).toBe(true);
+  });
+
+  test("colony sprites are visibly rendered, not black placeholder squares", async ({ page }) => {
+    await freshColony(page);
+    await page.waitForTimeout(1200);
+    // Hide the DOM surface so only the canvas is measured. Phaser rasterizes
+    // dimension-less SVGs to opaque black: textures then "exist" and load 200,
+    // yet the colony relay renders as a black square. This pixel check fails
+    // on that silent failure mode and passes only with real decoded art.
+    await page.evaluate(() => { (document.querySelector("#ui-root") as HTMLElement).style.visibility = "hidden"; });
+    const shot = await page.locator("canvas").screenshot();
+    await page.evaluate(() => { (document.querySelector("#ui-root") as HTMLElement).style.visibility = ""; });
+    const png = PNG.sync.read(shot);
+    const viewport = page.viewportSize() ?? { width: 1280, height: 720 };
+    const center = worldToScreen(viewport, { x: 500, y: 420 }); // command relay footprint center
+    const radius = 46;
+    const colors = new Set<string>();
+    let black = 0; let teal = 0; let total = 0;
+    for (let y = Math.max(0, Math.floor(center.y - radius)); y < Math.min(png.height, center.y + radius); y++) {
+      for (let x = Math.max(0, Math.floor(center.x - radius)); x < Math.min(png.width, center.x + radius); x++) {
+        const i = (y * png.width + x) * 4;
+        const [r, g, b] = [png.data[i], png.data[i + 1], png.data[i + 2]];
+        colors.add(`${r},${g},${b}`);
+        total++;
+        if (r < 12 && g < 12 && b < 12) black++;
+        if (Math.abs(r - 142) < 34 && Math.abs(g - 230) < 30 && Math.abs(b - 209) < 30) teal++;
+      }
+    }
+    expect(colors.size, "relay footprint paints many distinct colors, not one flat square").toBeGreaterThan(24);
+    expect(black / total, "relay footprint is not mostly black").toBeLessThan(.4);
+    expect(teal, "relay reactor ring (teal) is visible").toBeGreaterThan(8);
+  });
+
+  test("deployment preselects the suggested north approach for Cinder Yard", async ({ page }) => {
+    await freshColony(page);
+    for (let i = 0; i < 3; i++) await act(page, "train:line_rigger");
+    await navTo(page, "targets");
+    await act(page, "scout:cinder-yard");
+    await navTo(page, "army");
+    await act(page, "army:+:line_rigger");
+    await act(page, "begin-deployment");
+    await expect(page.locator('.zone-grid [data-action="zone:north"]').first()).toHaveClass(/selected/);
+    await expect(page.locator("section.content")).toContainText("suggested");
+    await expect(page.locator("section.content")).toContainText("spends ~0px inside other rings");
   });
 });

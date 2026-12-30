@@ -4,7 +4,7 @@ import { parseOrbitscarContent, type OrbitscarEncounterDefinition } from "@orbit
 import { appendOrbitscarCommand, applyBattleResult, authoritativeDigest, applyColonyDefenseResult, beginColonySortie, buildColonyRaidInput, COLONY_RAID_ARCHETYPES, colonyRaidIntensity, collectColonyProduction, commandTierOf, placeColonyBuilding, recordColonyScout, repairColonyBuilding, researchDoctrine, resolveOrbitscarBattle, sectorRewardPreview, selectColonyCommander, trainUnits, upgradeColonyBuilding, type ColonyState, type OrbitscarBattleInput } from "@orbitscar/simulation";
 import { OrbitscarScene, ARENA } from "./game/scene.js";
 import { loadColony, persistColony } from "./persistence/colony-save.js";
-import { attackAgain, beginDeployment, beginArmyComposition, canStageWave, clearAttackPlan, countStaged, createGameSession, hasPendingSettlement, MAX_DEPLOYMENT_CHARGES, restartPlan, showReport, startBattle, zonePositions, type GameSession, type Zone } from "./state/game-session.js";
+import { attackAgain, beginDeployment, beginArmyComposition, canStageWave, clearAttackPlan, countStaged, createGameSession, hasPendingSettlement, MAX_DEPLOYMENT_CHARGES, recommendedZone, restartPlan, showReport, startBattle, zonePositions, type GameSession, type Zone } from "./state/game-session.js";
 import { renderApp } from "./ui/render.js";
 import { createSoundPlayer } from "./audio.js";
 import { AuthorityApiError, createAuthorityClient, deriveAuthorityAttackSeed, deriveAuthorityCampaignSeed, type AuthorityAction, type AuthorityProfile, type AuthoritySector, type AuthoritySnapshot } from "./authority/api-client.js";
@@ -410,13 +410,14 @@ function onFrame(now: number): void {
     for (const event of replay.result.events.slice(replay.eventIndex, eventIndex)) {
       if (event.type === "deployed") playSound("deploy", colony.settings.muted);
       else if (event.type === "ability") playSound("ability", colony.settings.muted);
+      else if (event.type === "defense_aimed") playSound("warning", colony.settings.muted);
       else if (event.type === "unit_destroyed" || event.type === "defense_destroyed") playSound("impact", colony.settings.muted);
       else if (event.type === "battle_ended") playSound(replay.result.winner === (replay.kind === "defense" ? "defender" : "attacker") ? "victory" : "defeat", colony.settings.muted);
     }
   }
   const currentTick = Math.min(replay.input.maxDurationTicks, elapsedTicks);
   const done = currentTick >= replay.result.durationTicks;
-  if (eventIndex !== replay.eventIndex || done !== replay.done || currentTick !== replay.currentTick) { session = { ...session, replay: { ...replay, eventIndex, done, currentTick } }; if (eventIndex !== replay.eventIndex && !colony.reports.some((report) => report.attemptId === replay.attemptId)) persistActiveBattle(true); if (eventIndex !== replay.eventIndex || done) { if (currentTick - lastUiReplayTick >= 15 || done) { lastUiReplayTick = Math.min(currentTick, replay.result.durationTicks); refresh(); } } }
+  if (eventIndex !== replay.eventIndex || done !== replay.done || currentTick !== replay.currentTick) { session = { ...session, replay: { ...replay, eventIndex, done, currentTick } }; if (eventIndex !== replay.eventIndex && !colony.reports.some((report) => report.attemptId === replay.attemptId)) persistActiveBattle(true); if (eventIndex !== replay.eventIndex || done) { if (currentTick - lastUiReplayTick >= 30 || done) { lastUiReplayTick = Math.min(currentTick, replay.result.durationTicks); refresh(); } } }
 }
 
 function handleAction(action: string): void {
@@ -471,7 +472,7 @@ function handleAction(action: string): void {
   if (verb === "upgrade" && value) { if (authorityProfileId) { void applyAuthorityAction({ type: "UPGRADE", buildingId: value }, "Module upgraded by the authority."); return; } try { colony = upgradeColonyBuilding(colony, value, content); saveColony("Module upgraded."); } catch (error) { setNotice(error instanceof Error ? error.message : "Upgrade failed."); } return; }
   if (verb === "repair" && value) { if (authorityProfileId) { void applyAuthorityAction({ type: "REPAIR", buildingId: value }, "Module integrity restored by the authority."); return; } try { colony = repairColonyBuilding(colony, value, content); saveColony("Module integrity restored."); } catch (error) { setNotice(error instanceof Error ? error.message : "Repair failed."); } return; }
   if (verb === "army" && value && unitId) { adjustArmy(unitId, value === "+" ? 1 : -1); return; }
-  if (action === "begin-deployment") { if (capacityOf(session.plan.selectedArmy) === 0) { setNotice("Choose at least one unit from your persistent reserves."); return; } session = beginDeployment(session); setMode("deployment"); return; }
+  if (action === "begin-deployment") { if (capacityOf(session.plan.selectedArmy) === 0) { setNotice("Choose at least one unit from your persistent reserves."); return; } session = beginDeployment(session); const suggested = recommendedZone(selectedTarget.structures, content.defenses, content.buildings); session = { ...session, plan: { ...session.plan, selectedZone: suggested } }; setMode("deployment"); setNotice(`Suggested approach: ${suggested.toUpperCase()} (least scouted weapon exposure). You can override it.`); return; }
   if (verb === "zone" && value && ["west", "north", "south", "east"].includes(value)) { updatePlan({ ...session.plan, selectedZone: value as Zone }); return; }
   if (verb === "commander-target" && value) { selectedCommanderTargetId = value; refresh(); return; }
   if (verb === "wave" && value && unitId) { adjustWave(unitId, value === "+" ? 1 : -1); return; }
@@ -480,8 +481,24 @@ function handleAction(action: string): void {
   if (action === "commander-ability") { activateCommander(); return; }
   if (action === "resolve-battle") { resolveBattle(); return; }
   if (action === "report") { session = showReport(session); refresh(); return; }
+  if ((action === "replay-current" || action === "replay-first-contact") && session.replay) {
+    // Revisit the decisive exchange on the same deterministic attempt. Orders issued
+    // during a re-watch are recorded like live orders; settlement still happens once.
+    const replay = session.replay;
+    let startTick = 0;
+    if (action === "replay-first-contact") {
+      const firstShot = replay.result.events.find((event) => event.type === "defense_fired") ?? replay.result.events.find((event) => event.type === "defense_aimed");
+      startTick = firstShot ? Math.max(0, firstShot.tick - 60) : 0;
+    }
+    const restarted = { ...replay, startedAt: performance.now() - (startTick / 30) * 1000 };
+    session = { ...session, replay: replayToTick(restarted, startTick) };
+    lastUiReplayTick = -1;
+    setMode("battle");
+    setNotice(startTick > 0 ? `Replaying from tick ${startTick}, just before first contact.` : "Replaying this attempt from the start.");
+    return;
+  }
   if (action === "retreat") { retreat(); return; }
-  if (action === "restart-plan") { session = restartPlan(session); setMode("deployment"); return; }
+  if (action === "restart-plan") { session = restartPlan(session); const suggested = recommendedZone(selectedTarget.structures, content.defenses, content.buildings); session = { ...session, plan: { ...session.plan, selectedZone: suggested } }; setMode("deployment"); return; }
   if (action === "cancel-deployment") { session = clearAttackPlan(session); setMode("targets"); return; }
   if (action === "attack-again") { session = attackAgain(session); setMode("army"); return; }
   if (action === "return-home" && session.replay) { if (session.replay.archived) { clearActiveBattle(); session = clearAttackPlan(session); setMode("colony"); notice = "Returned from the archived replay. The saved report was not settled again."; refresh(); return; } if (authorityProfileId && session.replay.kind !== "defense") { void settleAuthorityBattle(); return; } if (battleAuthorityProfileId && session.replay.kind !== "defense") { setNotice("This sortie belongs to a server profile. Reconnect that authority profile before settlement."); return; } try { const priorClaims = colony.sector.securedNodeIds.length; colony = session.replay.kind === "defense" ? applyColonyDefenseResult(colony, session.replay.input, session.replay.result, session.replay.attemptId) : applyBattleResult(colony, session.replay.input, session.replay.result, session.replay.attemptId, selectedTarget.id); const claimed = colony.sector.securedNodeIds.length > priorClaims; saveColony(session.replay.kind === "defense" ? "Raid report archived. Colony damage recorded." : claimed ? `${selectedTarget.name} relay secured. Connected frontier expanded.` : "Battle report archived. Survivors and salvage reconciled."); clearActiveBattle(); session = clearAttackPlan(session); setMode("colony"); } catch (error) { setNotice(error instanceof Error ? error.message : "Settlement rejected."); } }
@@ -490,7 +507,7 @@ function handleAction(action: string): void {
 function placeBuilding(position: { x: number; y: number }): void {
   if (!buildMode) return;
   if (authorityProfileId) { const buildingId = buildMode; buildMode = undefined; void applyAuthorityAction({ type: "BUILD", buildingId, position }, `${displayName(buildingId)} placed by the authority.`); return; }
-  try { colony = placeColonyBuilding(colony, buildMode, position, content); const placed = buildMode; buildMode = undefined; previewPosition = undefined; saveColony(`${displayName(placed)} placed.`); }
+  try { colony = placeColonyBuilding(colony, buildMode, position, content); const placed = buildMode; buildMode = undefined; previewPosition = undefined; saveColony(`${displayName(placed)} placed.`); playSound("deploy", colony.settings.muted); }
   catch (error) { setNotice(error instanceof Error ? error.message : "Placement rejected."); }
 }
 

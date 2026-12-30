@@ -1,13 +1,28 @@
 {
-  "version": 1,
-  "pack": "orbitscar-vertical-slice-v1",
-  "provenance": "Original hand-authored SVG silhouettes created for the Orbitscar prototype; no external image or game asset was used.",
+  "version": 2,
+  "pack": "orbitscar-firstlight-v2",
+  "provenance": "Original hand-authored layered SVG art created for Project Orbitscar (First Light pass); no external image or game asset was used. No Blender, AGES, Inkscape or other authoring tool was available on the build host; sources are the editable SVG files in this directory. Every SVG declares explicit width/height attributes matching its viewBox — Phaser rasterizes dimension-less SVGs to black textures, which was the silent failure in the previous pack.",
+  "conventions": {
+    "pivot": "center of the canvas for buildings and units; structure position in simulation data is the top-left corner of the footprint rect",
+    "scale": "building art is drawn to fill its content footprint (cells of 40 world units, e.g. command_relay 3x3 = 120x120); unit art forward is up (-y) and sprites rotate toward their current target",
+    "palette": "cold worn metal and ceramic, warm work-light amber, restrained teal power signals, hostile red warnings"
+  },
   "assets": [
-    { "assetId": "structure.command_relay.base.v1", "gameplayIds": ["command_relay"], "file": "command-relay.svg", "dimensions": [128, 128], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "structure.matter_extractor.base.v1", "gameplayIds": ["matter_extractor"], "file": "matter-extractor.svg", "dimensions": [128, 128], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "structure.arc_projector.base.v1", "gameplayIds": ["arc_projector"], "file": "arc-projector.svg", "dimensions": [128, 128], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "unit.line_rigger.base.v1", "gameplayIds": ["line_rigger"], "file": "line-rigger.svg", "dimensions": [96, 96], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "unit.needle_drone.base.v1", "gameplayIds": ["needle_drone"], "file": "needle-drone.svg", "dimensions": [96, 96], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "effect.deployment_marker.base.v1", "gameplayIds": ["deployment_marker"], "file": "deployment-marker.svg", "dimensions": [160, 160], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" }
+    { "assetId": "structure.command_relay.base.v2", "gameplayIds": ["command_relay"], "file": "command-relay.svg", "dimensions": [192, 192], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
+    { "assetId": "structure.matter_extractor.base.v2", "gameplayIds": ["matter_extractor"], "file": "matter-extractor.svg", "dimensions": [128, 128], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
+    { "assetId": "structure.drop_cradle.base.v2", "gameplayIds": ["drop_cradle"], "file": "drop-cradle.svg", "dimensions": [128, 128], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
+    { "assetId": "structure.arc_projector.base.v2", "gameplayIds": ["arc_projector"], "file": "arc-projector.svg", "dimensions": [128, 128], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
+    { "assetId": "structure.scatter_coil.base.v2", "gameplayIds": ["scatter_coil"], "file": "scatter-coil.svg", "dimensions": [96, 96], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
+    { "assetId": "structure.snare_lattice.base.v2", "gameplayIds": ["snare_lattice"], "file": "snare-lattice.svg", "dimensions": [160, 96], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
+    { "assetId": "unit.line_rigger.base.v2", "gameplayIds": ["line_rigger"], "file": "line-rigger.svg", "dimensions": [96, 96], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
+    { "assetId": "unit.pulse_marksman.base.v2", "gameplayIds": ["pulse_marksman"], "file": "pulse-marksman.svg", "dimensions": [96, 96], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
+    { "assetId": "unit.salvage_hauler.base.v2", "gameplayIds": ["salvage_hauler"], "file": "salvage-hauler.svg", "dimensions": [128, 96], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
+    { "assetId": "unit.ram_walker.base.v2", "gameplayIds": ["ram_walker"], "file": "ram-walker.svg", "dimensions": [128, 128], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
+    { "assetId": "unit.needle_drone.base.v2", "gameplayIds": ["needle_drone"], "file": "needle-drone.svg", "dimensions": [96, 96], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
+    { "assetId": "effect.deployment_marker.base.v2", "gameplayIds": ["deployment_marker"], "file": "deployment-marker.svg", "dimensions": [160, 160], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
+    { "assetId": "portrait.mara_voss.base.v2", "gameplayIds": ["mara_voss"], "file": "commander-mara-voss.svg", "dimensions": [128, 128], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
+    { "assetId": "portrait.ion_kade.base.v2", "gameplayIds": ["ion_kade"], "file": "commander-ion-kade.svg", "dimensions": [128, 128], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
+    { "assetId": "backdrop.colony.base.v2", "gameplayIds": ["colony"], "file": "backdrop-colony.svg", "dimensions": [1200, 800], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
+    { "assetId": "backdrop.hostile.base.v2", "gameplayIds": ["hostile_targets"], "file": "backdrop-hostile.svg", "dimensions": [1200, 800], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" }
   ]
 }

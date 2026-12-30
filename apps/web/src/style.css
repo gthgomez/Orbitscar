@@ -90,3 +90,11 @@ button:disabled { cursor: not-allowed; opacity: .42; }
   .content, .content.wide { position: fixed; top: auto; bottom: 8px; left: 0; width: calc(100% - 16px); max-height: 48vh; margin: 8px; }
 }
 .low-effects .meter i { transition: none; }
+.portrait { width: 44px; height: 44px; border-radius: 6px; border: 1px solid #31525c; background: #122831; flex: none; }
+.commander-card .row { justify-content: flex-start; }
+.exposure-list { margin-top: 10px; }
+.zone-exposure { padding: 7px 9px; border: 1px solid #27414c; border-radius: 5px; background: rgba(17, 36, 46, .55); }
+.zone-exposure.selected { border-color: #8ee6d1; box-shadow: inset 0 0 0 1px #8ee6d1; }
+.zone-exposure .meta { display: block; margin-top: 2px; }
+.last-sortie, .recovery-card { margin-top: 12px; border-color: #8ee6d1; }
+@media (min-width: 761px) { .content { width: min(500px, calc(100% - 28px)); } }
