@@ -102,8 +102,10 @@ export class OrbitscarScene extends Phaser.Scene {
     for (const [key, path] of Object.entries(SVG_PATHS)) this.load.svg(key, path);
   }
   create(): void {
-    // Test hook (also useful for perf diagnosis): world redraw count per unit time.
-    (globalThis as unknown as { __orbitscarDrawCount?: () => number }).__orbitscarDrawCount = () => this.drawCount;
+    // Test hook (also useful for perf diagnosis): world redraw count per unit time + renderer kind.
+    const hooks = globalThis as unknown as { __orbitscarDrawCount?: () => number; __orbitscarWebGL?: () => boolean };
+    hooks.__orbitscarDrawCount = () => this.drawCount;
+    hooks.__orbitscarWebGL = () => this.sys.game.renderer instanceof Phaser.Renderer.WebGL.WebGLRenderer;
     this.world = this.add.graphics();
     this.world.setDepth(0);
     if (this.textures.exists("orbitscar-backdrop-colony")) { this.colonyBackdrop = this.add.image(ARENA.width / 2, ARENA.height / 2, "orbitscar-backdrop-colony").setDisplaySize(ARENA.width, ARENA.height).setDepth(-5).setAlpha(.9); }

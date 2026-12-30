@@ -418,15 +418,18 @@ function onFrame(now: number): void {
   const currentTick = Math.min(replay.input.maxDurationTicks, elapsedTicks);
   const done = currentTick >= replay.result.durationTicks;
   if (eventIndex !== replay.eventIndex || done !== replay.done || currentTick !== replay.currentTick) {
-    // Refresh the DOM readout promptly when a consequential event crosses (shot,
-    // loss, deployment, ability) instead of only once per second; otherwise settle
+    // Refresh the DOM readout promptly when a chapter event crosses (loss,
+    // deployment, ability) instead of only once per second; otherwise settle
     // for a calm 15-tick cadence. The canvas itself redraws every frame in both
     // effects modes (see scene.ts), so sub-400ms events stay perceptible there.
-    const crossed = replay.result.events.slice(replay.eventIndex, eventIndex);
-    const consequential = crossed.some((event) => event.type === "defense_fired" || event.type === "unit_destroyed" || event.type === "defense_destroyed" || event.type === "deployed" || event.type === "ability");
     session = { ...session, replay: { ...replay, eventIndex, done, currentTick } };
     if (eventIndex !== replay.eventIndex && !colony.reports.some((report) => report.attemptId === replay.attemptId)) persistActiveBattle(true);
-    if (eventIndex !== replay.eventIndex || done) { if (consequential || currentTick - lastUiReplayTick >= 15 || done) { lastUiReplayTick = Math.min(currentTick, replay.result.durationTicks); refresh(); } }
+    // DOM churn is bounded to the proven 30-tick cadence: replacing the panel on
+    // every shot/loss batch swallows real clicks on commander/reinforcement/
+    // retreat controls (verified in the retreat browser test). The canvas redraws
+    // every frame, so impacts and losses are still perceptible immediately; the
+    // DOM readout follows within a second.
+    if (eventIndex !== replay.eventIndex || done) { if (currentTick - lastUiReplayTick >= 30 || done) { lastUiReplayTick = Math.min(currentTick, replay.result.durationTicks); refresh(); } }
   }
 }
 

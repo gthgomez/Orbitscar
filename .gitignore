@@ -17,3 +17,6 @@ runs/
 
 # Raw showcase recordings are regenerated locally.
 /docs/showcase/raw/
+
+__pycache__/
+*.pyc

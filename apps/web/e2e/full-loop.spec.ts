@@ -501,6 +501,61 @@ test.describe.serial("Orbitscar vertical slice", () => {
     expect(teal, "relay reactor ring (teal) is visible").toBeGreaterThan(8);
   });
 
+  test("placement bar confirms once and cancels cleanly (mouse move, Place button, Escape)", async ({ page }) => {
+    await freshColony(page);
+    await act(page, "build:arc_projector");
+    await expect(page.locator(".placement-bar")).toContainText("Placing Arc Projector");
+    await expect(page.locator(".placement-bar")).toBeVisible();
+    // Move the ghost without clicking the deck, then confirm via the bar button.
+    const canvas = page.locator("canvas");
+    const box = await canvas.boundingBox();
+    const point = worldToScreen(page.viewportSize() ?? { width: 1280, height: 720 }, { x: 620, y: 300 });
+    await page.mouse.move(box!.x + point.x, box!.y + point.y);
+    await page.waitForTimeout(400);
+    await act(page, "confirm-placement");
+    const placed = await colonyState(page);
+    expect(placed.buildings.some((building: { buildingId: string }) => building.buildingId === "arc_projector"), "Place button confirmed the ghost").toBe(true);
+    expect(placed.resources.alloy, "charged exactly once (500 - 80)").toBe(420);
+    await expect(page.locator(".placement-bar")).toHaveCount(0);
+    // Arm again, move, Escape: nothing placed, nothing charged.
+    await act(page, "build:drop_cradle");
+    await page.mouse.move(box!.x + point.x + 60, box!.y + point.y + 40);
+    await page.waitForTimeout(300);
+    await page.keyboard.press("Escape");
+    const cancelled = await colonyState(page);
+    expect(cancelled.buildings, "Escape cancelled without placing").toHaveLength(placed.buildings.length);
+    expect(cancelled.resources).toEqual(placed.resources);
+    // And the Cancel button path.
+    await act(page, "build:drop_cradle");
+    await act(page, "cancel-placement");
+    expect((await colonyState(page)).resources).toEqual(placed.resources);
+  });
+
+  test("low-effects mode redraws the battle every frame (no 400ms throttle) on WebGL", async ({ page }) => {
+    await freshColony(page);
+    await act(page, "toggle-readability");
+    for (let i = 0; i < 9; i++) await act(page, "train:line_rigger");
+    await navTo(page, "targets");
+    await act(page, "scout:cinder-yard");
+    await navTo(page, "army");
+    for (let i = 0; i < 9; i++) await act(page, "army:+:line_rigger");
+    await act(page, "begin-deployment");
+    await deployWave(page, "west", 0);
+    await act(page, "resolve-battle");
+    await page.waitForTimeout(1500);
+    const webgl = await page.evaluate(() => (window as unknown as { __orbitscarWebGL?: () => boolean }).__orbitscarWebGL?.() ?? null);
+    expect(webgl, "Phaser AUTO selected WebGL in Chromium").toBe(true);
+    const drawCount = () => page.evaluate(() => (window as unknown as { __orbitscarDrawCount?: () => number }).__orbitscarDrawCount?.() ?? -1);
+    const first = await drawCount();
+    await page.waitForTimeout(2000);
+    const second = await drawCount();
+    // The old reduced-motion gate capped redraws at 2.5/s (~5 in 2s). Full-rate
+    // redraws at this emulated frame rate clear 8+ even on software WebGL.
+    expect(second - first, "reduced-motion battle redraws are not throttled to 400ms").toBeGreaterThanOrEqual(8);
+    await act(page, "retreat");
+    await waitForBattleEnd(page);
+  });
+
   test("deployment preselects the suggested north approach for Cinder Yard", async ({ page }) => {
     await freshColony(page);
     for (let i = 0; i < 3; i++) await act(page, "train:line_rigger");

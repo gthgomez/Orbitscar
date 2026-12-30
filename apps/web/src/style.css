@@ -128,7 +128,16 @@ button:disabled { cursor: not-allowed; opacity: .42; }
 }
 @media (min-width: 761px) and (max-height: 540px) {
   /* Landscape phones / short windows: keep the strip slim and the panel reachable. */
-  .topbar { min-height: 44px; padding: 6px 12px; }
+  .topbar { flex-wrap: nowrap; min-height: 40px; padding: 5px 10px; gap: 8px; }
+  .topbar .brand { font-size: 14px; }
   .topbar .eyebrow { display: none; }
-  .content { max-height: calc(100vh - 72px); }
+  .topbar button { min-height: 28px; padding: 3px 8px; font-size: 11px; }
+  .topbar .nav button { min-height: 28px; padding: 3px 7px; font-size: 11px; }
+  .readability-toggle { margin-left: 0; }
+  .metrics { font-size: 11px; }
+  .content { max-height: calc(100vh - 60px); }
+  .content > .eyebrow { display: none; }
+  .colony-resources { display: none; }
+  .content h1 { font-size: 18px; margin: 2px 0; }
+  .content p { font-size: 13px; line-height: 1.35; }
 }
