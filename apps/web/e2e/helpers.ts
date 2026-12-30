@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { cameraCenter, cameraZoom } from "../src/state/game-session.js";
 
 export const ARENA = { width: 1200, height: 800 };
 
@@ -24,7 +25,27 @@ export async function act(page: Page, action: string): Promise<void> {
   }
   await expect(button).toBeVisible();
   await expect(button).toBeEnabled();
-  await button.click();
+  try {
+    await button.click({ timeout: 8000 });
+  } catch {
+    // During live battles the panel DOM is replaced periodically, which can keep
+    // Playwright's stability wait from ever passing. Fall back to a real mouse
+    // click at the button's current center (what a player would do), retrying
+    // while the node is mid-replacement.
+    let clicked = false;
+    for (let attempt = 0; attempt < 24 && !clicked; attempt++) {
+      const current = page.locator(`[data-action="${action}"]`).last();
+      const box = await current.boundingBox().catch(() => null);
+      if (!box) { await page.waitForTimeout(250); continue; }
+      await page.evaluate((act) => { const el = [...document.querySelectorAll(`[data-action="${act}"]`)].at(-1); el?.scrollIntoView({ block: "center" }); }, action);
+      await page.waitForTimeout(120);
+      const fresh = await current.boundingBox().catch(() => null);
+      if (!fresh) continue;
+      await page.mouse.click(fresh.x + fresh.width / 2, fresh.y + fresh.height / 2);
+      clicked = true;
+    }
+    if (!clicked) throw new Error(`could not click ${action} after retries`);
+  }
   await expect(page.locator(".shell")).toHaveAttribute("data-authority-busy", "false");
 }
 
@@ -36,12 +57,13 @@ export async function navTo(page: Page, mode: "colony" | "targets" | "army"): Pr
   await expect(page.locator(".shell")).toHaveAttribute("data-authority-busy", "false");
 }
 
-/** Canvas mapping: camera centers the arena and zooms to fit; match scene.ts behavior. */
+/** Canvas mapping: panel-aware cameraZoom/cameraCenter from game-session (colony mode); match scene.ts behavior. */
 export function worldToScreen(viewport: { width: number; height: number }, world: { x: number; y: number }): { x: number; y: number } {
-  const zoom = Math.max(0.55, Math.min(1.5, Math.min(viewport.width / ARENA.width, viewport.height / ARENA.height)));
+  const zoom = cameraZoom(viewport.width, viewport.height, "colony");
+  const center = cameraCenter(viewport.width, viewport.height, "colony");
   return {
-    x: (world.x - ARENA.width / 2) * zoom + viewport.width / 2,
-    y: (world.y - ARENA.height / 2) * zoom + viewport.height / 2,
+    x: (world.x - center.x) * zoom + viewport.width / 2,
+    y: (world.y - center.y) * zoom + viewport.height / 2,
   };
 }
 
@@ -65,9 +87,9 @@ export async function metrics(page: Page): Promise<string> {
   return (await page.locator(".metrics").textContent()) ?? "";
 }
 
-/** Stage a wave from the current draft on the given approach. */
+/** Stage a wave from the current draft on the given approach. The deployment screen now preselects a suggested zone, so always choose explicitly. */
 export async function deployWave(page: Page, zone: "west" | "north" | "south" | "east", holdBack: number): Promise<void> {
-  if (zone !== "west") await act(page, `zone:${zone}`);
+  await act(page, `zone:${zone}`);
   for (let i = 0; i < holdBack; i++) await act(page, "wave:-:line_rigger");
   await act(page, "deploy-wave");
 }

@@ -90,6 +90,36 @@ describe("first-session UI and scouting", () => {
     expect(html).toContain("Vulnerable to Arc Projector");
   });
 
+  it("gives composition-aware army advice without generalizing one losing trial to every small force", () => {
+    const colony = recordColonyScout(createColony("advice", content), "cinder-yard", content);
+    const session = { ...createGameSession(), mode: "army" as const, plan: { ...createGameSession().plan, selectedArmy: { line_rigger: 2, pulse_marksman: 2 } } };
+    const html = render({ colony, session });
+    expect(html).not.toContain("lost every trial against this relay profile");
+    expect(html).toContain("3 Riggers WEST 0/8");
+    expect(html).toContain("2 Riggers + 2 Marksmen WEST 8/8");
+    expect(html).toContain("Scatter Coil splash (90) punishes clustered Riggers");
+    // Unmeasured relay: geometry advice only, no invented trial statistics.
+    const glassSession = { ...createGameSession(), mode: "army" as const, plan: { ...createGameSession().plan, selectedArmy: { line_rigger: 3 } } };
+    const glassColony = { ...createColony("advice-glass", content), scoutedTargets: ["glass-spine"] };
+    const glassHtml = render({ colony: glassColony, session: glassSession, selectedTarget: content.encounters["glass-spine"] });
+    expect(glassHtml).toContain("No matched-trial claim is made for this target/roster");
+    expect(glassHtml).not.toContain("lost every trial against this relay profile");
+    expect(glassHtml).toContain("Arc Projector (260) outranges Line Riggers (34)");
+  });
+
+  it("shows a sticky placement bar with confirm/cancel only while placement is armed", () => {
+    const colony = createColony("placing", content);
+    const unarmed = render({ colony, session: createGameSession() });
+    expect(unarmed).not.toContain("placement-bar");
+    const armed = render({ colony, session: createGameSession(), buildMode: "arc_projector" });
+    expect(armed).toContain("placement-bar");
+    expect(armed).toContain("Placing Arc Projector");
+    expect(armed).toContain("Alloy 80");
+    expect(armed).toContain("260 range from its NW mount");
+    expect(armed).toContain('data-action="confirm-placement"');
+    expect(armed).toContain('data-action="cancel-placement"');
+  });
+
   it("shows event-derived casualties, disabled defenses, and salvage during a live attack", () => {
     const fixture = JSON.parse(readFileSync(resolve("fixtures/battle_fixture.json"), "utf8"));
     const base = parseOrbitscarBattleScenario(fixture, content);
@@ -133,6 +163,52 @@ describe("first-session UI and scouting", () => {
     const retreatHtml = render({ colony: createColony("retreat-readout", content), session: retreatSession });
     expect(retreatHtml).toContain("Salvage on withdrawal: none");
     expect(retreatHtml).not.toContain("Alloy 36 · Volatile 14 · Signal 6");
+  });
+
+  it("preserves panel scroll across battle re-renders so orders stay reachable", () => {
+    const previous = { dataset: { screen: "battle" }, scrollTop: 640 } as unknown as HTMLElement;
+    const next = { dataset: {}, scrollTop: 0 } as unknown as HTMLElement;
+    let calls = 0;
+    const root = {
+      innerHTML: "",
+      querySelector: (selector: string) => selector === "section.content" ? (++calls === 1 ? previous : next) : null,
+      querySelectorAll: () => [],
+    } as unknown as HTMLElement;
+    const session = { ...createGameSession(), mode: "battle" as const, replay: undefined };
+    renderApp({ root, content, colony: createColony("scroll", content), selectedTarget: content.encounters["cinder-yard"], notice: "", session });
+    expect(next.scrollTop).toBe(640);
+    expect(root.innerHTML).toContain('data-screen="battle"');
+  });
+
+  it("steers the starter force toward filling the breach budget instead of three riggers", () => {
+    const trained = { ...createColony("starter", content), completedObjectives: ["first-defense"] };
+    const html = render({ colony: trained, session: createGameSession() });
+    expect(html).toContain("Train a starter force");
+    expect(html).toContain("covering most of the 10-capacity budget");
+    expect(html).toContain("3 Riggers from WEST lost 8/8");
+    expect(html).not.toContain("spend your commander charge while weapons wind up");
+    expect(html).toContain('data-action="train:pulse_marksman"');
+    expect(html).not.toContain("Train three starter units");
+  });
+
+  it("offers a retraining path when a wiped squad leaves no reserves", () => {
+    const colony = createColony("wiped", content);
+    colony.reports = [{ id: "r1", attemptId: "r1", createdAt: colony.createdAt, kind: "attack", result: { winner: "defender", victoryTier: "defeat", outcomeHash: "x", loot: {} } as never }];
+    const html = render({ colony, session: createGameSession() });
+    expect(html).toContain("Rebuild your force");
+    expect(html).toContain('data-action="train:line_rigger"');
+    const fresh = render({ colony: createColony("fresh2", content), session: createGameSession() });
+    expect(fresh).not.toContain("Rebuild your force");
+  });
+
+  it("discloses scouted approach exposure and marks the suggested zone at deployment", () => {
+    const colony = recordColonyScout(createColony("deploy-ui", content), "cinder-yard", content);
+    const session = { ...createGameSession(), mode: "deployment" as const, plan: { ...createGameSession().plan, selectedArmy: { line_rigger: 3 }, waveDraft: { line_rigger: 3 }, selectedZone: "north" as const } };
+    const html = render({ colony, session });
+    expect(html).toContain("Scouted approach exposure");
+    expect(html).toContain("suggested");
+    expect(html).toContain("spawns inside Arc range");
+    expect(html).toContain("straight approach spends ~0px inside other rings");
   });
 
   it("requires settling an unarchived report before starting another attack", () => {

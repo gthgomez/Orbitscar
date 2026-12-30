@@ -43,7 +43,8 @@ test.describe.serial("Orbitscar vertical slice", () => {
     await sequence.locator('[data-action="build:arc_projector"]').click();
     await tapWorld(page, { x: 620, y: 120 });
     expect((await colonyState(page)).completedObjectives).toContain("first-defense");
-    await expect(sequence.locator("p strong")).toHaveText("Train three starter units");
+    await expect(sequence.locator("p strong")).toHaveText("Train a starter force");
+    await expect(sequence).toContainText("10-capacity");
     await expect(sequence).not.toContainText("Scout a relay");
     for (let i = 0; i < 3; i++) await sequence.locator('[data-action="train:line_rigger"]').click();
     await expect(sequence.locator("p strong")).toHaveText("Scout a relay");
@@ -467,5 +468,104 @@ test.describe.serial("Orbitscar vertical slice", () => {
     const settled = await colonyState(page);
     expect(settled.reports).toHaveLength(1);
     expect(settled.settings.reducedMotion).toBe(true);
+  });
+
+  test("colony sprites are visibly rendered, not black placeholder squares", async ({ page }) => {
+    await freshColony(page);
+    await page.waitForTimeout(1200);
+    // Hide the DOM surface so only the canvas is measured. Phaser rasterizes
+    // dimension-less SVGs to opaque black: textures then "exist" and load 200,
+    // yet the colony relay renders as a black square. This pixel check fails
+    // on that silent failure mode and passes only with real decoded art.
+    await page.evaluate(() => { (document.querySelector("#ui-root") as HTMLElement).style.visibility = "hidden"; });
+    const shot = await page.locator("canvas").screenshot();
+    await page.evaluate(() => { (document.querySelector("#ui-root") as HTMLElement).style.visibility = ""; });
+    const png = PNG.sync.read(shot);
+    const viewport = page.viewportSize() ?? { width: 1280, height: 720 };
+    const center = worldToScreen(viewport, { x: 500, y: 420 }); // command relay footprint center
+    const radius = 46;
+    const colors = new Set<string>();
+    let black = 0; let teal = 0; let total = 0;
+    for (let y = Math.max(0, Math.floor(center.y - radius)); y < Math.min(png.height, center.y + radius); y++) {
+      for (let x = Math.max(0, Math.floor(center.x - radius)); x < Math.min(png.width, center.x + radius); x++) {
+        const i = (y * png.width + x) * 4;
+        const [r, g, b] = [png.data[i], png.data[i + 1], png.data[i + 2]];
+        colors.add(`${r},${g},${b}`);
+        total++;
+        if (r < 12 && g < 12 && b < 12) black++;
+        if (Math.abs(r - 142) < 34 && Math.abs(g - 230) < 30 && Math.abs(b - 209) < 30) teal++;
+      }
+    }
+    expect(colors.size, "relay footprint paints many distinct colors, not one flat square").toBeGreaterThan(24);
+    expect(black / total, "relay footprint is not mostly black").toBeLessThan(.4);
+    expect(teal, "relay reactor ring (teal) is visible").toBeGreaterThan(8);
+  });
+
+  test("placement bar confirms once and cancels cleanly (mouse move, Place button, Escape)", async ({ page }) => {
+    await freshColony(page);
+    await act(page, "build:arc_projector");
+    await expect(page.locator(".placement-bar")).toContainText("Placing Arc Projector");
+    await expect(page.locator(".placement-bar")).toBeVisible();
+    // Move the ghost without clicking the deck, then confirm via the bar button.
+    const canvas = page.locator("canvas");
+    const box = await canvas.boundingBox();
+    const point = worldToScreen(page.viewportSize() ?? { width: 1280, height: 720 }, { x: 620, y: 300 });
+    await page.mouse.move(box!.x + point.x, box!.y + point.y);
+    await page.waitForTimeout(400);
+    await act(page, "confirm-placement");
+    const placed = await colonyState(page);
+    expect(placed.buildings.some((building: { buildingId: string }) => building.buildingId === "arc_projector"), "Place button confirmed the ghost").toBe(true);
+    expect(placed.resources.alloy, "charged exactly once (500 - 80)").toBe(420);
+    await expect(page.locator(".placement-bar")).toHaveCount(0);
+    // Arm again, move, Escape: nothing placed, nothing charged.
+    await act(page, "build:drop_cradle");
+    await page.mouse.move(box!.x + point.x + 60, box!.y + point.y + 40);
+    await page.waitForTimeout(300);
+    await page.keyboard.press("Escape");
+    const cancelled = await colonyState(page);
+    expect(cancelled.buildings, "Escape cancelled without placing").toHaveLength(placed.buildings.length);
+    expect(cancelled.resources).toEqual(placed.resources);
+    // And the Cancel button path.
+    await act(page, "build:drop_cradle");
+    await act(page, "cancel-placement");
+    expect((await colonyState(page)).resources).toEqual(placed.resources);
+  });
+
+  test("low-effects mode redraws the battle every frame (no 400ms throttle) on WebGL", async ({ page }) => {
+    await freshColony(page);
+    await act(page, "toggle-readability");
+    for (let i = 0; i < 9; i++) await act(page, "train:line_rigger");
+    await navTo(page, "targets");
+    await act(page, "scout:cinder-yard");
+    await navTo(page, "army");
+    for (let i = 0; i < 9; i++) await act(page, "army:+:line_rigger");
+    await act(page, "begin-deployment");
+    await deployWave(page, "west", 0);
+    await act(page, "resolve-battle");
+    await page.waitForTimeout(1500);
+    const webgl = await page.evaluate(() => (window as unknown as { __orbitscarWebGL?: () => boolean }).__orbitscarWebGL?.() ?? null);
+    expect(webgl, "Phaser AUTO selected WebGL in Chromium").toBe(true);
+    const drawCount = () => page.evaluate(() => (window as unknown as { __orbitscarDrawCount?: () => number }).__orbitscarDrawCount?.() ?? -1);
+    const first = await drawCount();
+    await page.waitForTimeout(2000);
+    const second = await drawCount();
+    // The old reduced-motion gate capped redraws at 2.5/s (~5 in 2s). Full-rate
+    // redraws at this emulated frame rate clear 8+ even on software WebGL.
+    expect(second - first, "reduced-motion battle redraws are not throttled to 400ms").toBeGreaterThanOrEqual(8);
+    await act(page, "retreat");
+    await waitForBattleEnd(page);
+  });
+
+  test("deployment preselects the suggested north approach for Cinder Yard", async ({ page }) => {
+    await freshColony(page);
+    for (let i = 0; i < 3; i++) await act(page, "train:line_rigger");
+    await navTo(page, "targets");
+    await act(page, "scout:cinder-yard");
+    await navTo(page, "army");
+    await act(page, "army:+:line_rigger");
+    await act(page, "begin-deployment");
+    await expect(page.locator('.zone-grid [data-action="zone:north"]').first()).toHaveClass(/selected/);
+    await expect(page.locator("section.content")).toContainText("suggested");
+    await expect(page.locator("section.content")).toContainText("spends ~0px inside other rings");
   });
 });

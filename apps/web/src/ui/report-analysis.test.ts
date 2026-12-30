@@ -36,13 +36,45 @@ function result(events: OrbitscarBattleResult["events"]): OrbitscarBattleResult 
 }
 
 describe("battle report analysis", () => {
-  it("records a reinforcement arriving during a defense wind-up", () => {
+  it("separates suggestions from recorded facts and names the unused commander charge", () => {
+    const report = analyzeBattleReport(result([
+      { sequence: 1, tick: 0, type: "unit_damaged", entityId: "needle_drone#0", targetId: "scatter", value: 9, remainingHealth: 9 },
+      { sequence: 2, tick: 1, type: "unit_destroyed", entityId: "needle_drone#0", targetId: "scatter", value: 9, remainingHealth: 0 },
+    ]), "attack", content.encounters["glass-spine"], content);
+    expect(report.recordedFacts.join(" ")).not.toContain("splash damages nearby");
+    expect(report.suggestions.join(" ")).toContain("Scatter Coil's splash damages nearby units");
+    expect(report.suggestions.join(" ")).toContain("commander charge went unused");
+  });
+
+  it("records a reinforcement arriving while a re-locked weapon's cadence is pending", () => {
     const report = analyzeBattleReport(result([
       { sequence: 1, tick: 0, type: "defense_aimed", entityId: "arc", targetId: "line_rigger#1" },
       { sequence: 2, tick: 8, type: "deployed", entityId: "needle_drone#1" },
       { sequence: 3, tick: 24, type: "defense_fired", entityId: "arc", targetId: "line_rigger#1", value: 12 },
     ]), "attack", target, content);
-    expect(report.recordedFacts.join(" ")).toContain("acquired Line Rigger at tick 0 and first hit at tick 24; a reinforcement arrived during that wind-up at tick 8");
+    expect(report.recordedFacts.join(" ")).toContain("acquired Line Rigger at tick 0 and first hit at tick 24 (24 ticks later, while its cadence was pending); a reinforcement arrived during that interval at tick 8");
+  });
+
+  it("states same-tick aim and hit plainly, with no promised reaction window", () => {
+    const report = analyzeBattleReport(result([
+      { sequence: 1, tick: 23, type: "defense_aimed", entityId: "arc", targetId: "line_rigger#1" },
+      { sequence: 2, tick: 23, type: "defense_fired", entityId: "arc", targetId: "line_rigger#1", value: 12 },
+    ]), "attack", target, content);
+    const joined = report.recordedFacts.join(" ");
+    expect(joined).toContain("acquired Line Rigger at tick 23 and fired the same tick");
+    expect(joined).toContain("allows no reaction before it lands");
+    expect(joined).not.toContain("winding up");
+    expect(report.suggestions.join(" ")).not.toContain("while a weapon is winding up");
+  });
+
+  it("derives the decisive tick from the core kill rather than first contact", () => {
+    const events: OrbitscarBattleResult["events"] = [
+      { sequence: 1, tick: 10, type: "defense_fired", entityId: "arc", targetId: "line_rigger#1", value: 5 },
+      { sequence: 2, tick: 400, type: "defense_destroyed", entityId: "relay", targetId: "line_rigger#1" },
+    ];
+    const report = analyzeBattleReport(result(events), "attack", target, content);
+    expect(report.decisiveTick).toBe(400);
+    expect(report.decisiveLabel).toContain("command core");
   });
 
   it("starts report wind-up timing again after a defense loses and reacquires its target", () => {
