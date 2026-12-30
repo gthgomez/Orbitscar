@@ -477,7 +477,14 @@ function handleAction(action: string): void {
   if (action === "toggle-audio") { colony = { ...colony, settings: { ...colony.settings, muted: !colony.settings.muted } }; saveColony(colony.settings.muted ? "Sound muted." : "Sound enabled."); return; }
   if (verb === "scout" && value && content.encounters[value] && content.encounters[value].requiredTier <= commandTierOf(colony)) { selectedTarget = content.encounters[value]; if (authorityProfileId) { void applyAuthorityAction({ type: "SCOUT", targetId: value }, `${selectedTarget.name} intel recorded by the authority.`); return; } try { colony = recordColonyScout(colony, value, content); saveColony(`${selectedTarget.name} intel recorded.`); } catch (error) { setNotice(error instanceof Error ? error.message : "Scouting failed."); } return; }
   if (verb === "train" && value) { if (authorityProfileId) { void applyAuthorityAction({ type: "TRAIN", unitId: value, count: 1 }, `${displayName(value)} added to reserves.`); return; } try { colony = trainUnits(colony, value, 1, content); saveColony(`${displayName(value)} added to reserves.`); } catch (error) { setNotice(error instanceof Error ? error.message : "Training failed."); } return; }
-  if (verb === "build" && value && content.buildings[value]) { buildMode = value; selectedBuildingId = undefined; setNotice(`Placement mode: ${displayName(value)}. Tap an open grid cell.`); return; }
+  if (verb === "build" && value && content.buildings[value]) { buildMode = value; selectedBuildingId = undefined; previewPosition = undefined; setNotice(`Placement mode: ${displayName(value)}. Tap an open grid cell, then Place once to confirm.`); root.querySelector<HTMLButtonElement>('[data-action="confirm-placement"]')?.focus({ preventScroll: true }); return; }
+  if (action === "cancel-placement") { buildMode = undefined; previewPosition = undefined; setNotice("Placement cancelled. No resources were spent."); refresh(); return; }
+  if (action === "confirm-placement") {
+    if (!buildMode) return;
+    if (!previewPosition) { setNotice("Tap or click the deck first to position the ghost, then Place to confirm."); return; }
+    placeBuilding({ x: Math.round((previewPosition.x - 20) / 40) * 40, y: Math.round((previewPosition.y - 20) / 40) * 40 });
+    return;
+  }
   if (verb === "select-building" && value) { selectedBuildingId = value; notice = `${displayName(colony.buildings.find((building) => building.id === value)?.buildingId ?? value)} selected.`; refresh(); return; }
   if (verb === "upgrade" && value) { if (authorityProfileId) { void applyAuthorityAction({ type: "UPGRADE", buildingId: value }, "Module upgraded by the authority."); return; } try { colony = upgradeColonyBuilding(colony, value, content); saveColony("Module upgraded."); } catch (error) { setNotice(error instanceof Error ? error.message : "Upgrade failed."); } return; }
   if (verb === "repair" && value) { if (authorityProfileId) { void applyAuthorityAction({ type: "REPAIR", buildingId: value }, "Module integrity restored by the authority."); return; } try { colony = repairColonyBuilding(colony, value, content); saveColony("Module integrity restored."); } catch (error) { setNotice(error instanceof Error ? error.message : "Repair failed."); } return; }
@@ -532,6 +539,9 @@ function placeBuilding(position: { x: number; y: number }): void {
 }
 
 root.addEventListener("click", (event) => { const target = event.target as HTMLElement; const actionElement = target.closest<HTMLElement>("[data-action]"); if (actionElement?.dataset.action) { handleAction(actionElement.dataset.action); playSound("ui", colony.settings.muted); } });
+root.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && buildMode) { event.preventDefault(); handleAction("cancel-placement"); }
+});
 
 restoreActiveBattle();
 try {

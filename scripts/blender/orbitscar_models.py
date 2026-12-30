@@ -141,6 +141,10 @@ def add_camera_and_lights(elevation_deg, ortho_scale, target=(0, 0, 0.9), azimut
     fill_data.size_y = 4
     fill = bpy.data.objects.new("Fill", fill_data)
     bpy.context.scene.collection.objects.link(fill)
+    try:
+        fill_data.cycles.cast_shadow = False
+    except Exception:
+        pass
     fill.location = (4, -8, 2.5)
     look_at(fill, (0, 0, 1))
     # Shadow catcher ground.
@@ -432,17 +436,17 @@ def build_needle():
 # ---------------------------------------------------------------- build all
 ASSETS = [
     # name, builder, elevation, ortho_scale, target, variants: (suffix, visible_parts or pose)
-    ("command-relay", build_relay, 62, 5.2, (0, 0, 1.1), [("", "all"), ("-base", {"base"}), ("-core", {"core"})]),
-    ("arc-projector", build_arc_projector, 62, 4.6, (0, 0, 1.05), [("", "all"), ("-base", {"base"}), ("-head", {"head"})]),
-    ("scatter-coil", build_scatter_coil, 62, 3.2, (0, 0, 1.18), [("", "all"), ("-base", {"base"}), ("-head", {"head"})]),
-    ("snare-lattice", build_snare, 62, 4.4, (0, 0, 1.55), [("", "all"), ("-base", {"base"}), ("-head", {"head"})]),
-    ("matter-extractor", None, 62, 4.6, (0, 0, 0.8), None),  # poses handled below
-    ("drop-cradle", build_cradle, 62, 4.6, (0, 0, 0.9), [("", "all")]),
-    ("line-rigger", None, 68, 4.2, (0, 0, 1.0), None),
-    ("pulse-marksman", build_marksman, 72, 3.3, (0, 0, 1.0), [("", "all")]),
-    ("salvage-hauler", build_hauler, 78, 5.0, (0, 0, 0.8), [("", "all")]),
-    ("ram-walker", None, 68, 5.2, (0, 0, 1.1), None),
-    ("needle-drone", build_needle, 72, 3.2, (0, 0, 0.85), [("", "all")]),
+    ("command-relay", build_relay, 62, 4.3, (0, 0, 1.1), [("", "all"), ("-base", {"base"}), ("-core", {"core"})]),
+    ("arc-projector", build_arc_projector, 62, 3.9, (0, 0, 1.05), [("", "all"), ("-base", {"base"}), ("-head", {"head"})]),
+    ("scatter-coil", build_scatter_coil, 62, 2.7, (0, 0, 1.18), [("", "all"), ("-base", {"base"}), ("-head", {"head"})]),
+    ("snare-lattice", build_snare, 62, 3.9, (0, 0, 1.55), [("", "all"), ("-base", {"base"}), ("-head", {"head"})]),
+    ("matter-extractor", None, 62, 3.9, (0, 0, 0.8), None),  # poses handled below
+    ("drop-cradle", build_cradle, 62, 4.0, (0, 0, 0.9), [("", "all")]),
+    ("line-rigger", None, 68, 3.1, (0, 0, 1.0), None),
+    ("pulse-marksman", build_marksman, 72, 2.7, (0, 0, 1.0), [("", "all")]),
+    ("salvage-hauler", build_hauler, 78, 4.2, (0, 0, 0.8), [("", "all")]),
+    ("ram-walker", None, 68, 4.3, (0, 0, 1.1), None),
+    ("needle-drone", build_needle, 72, 2.6, (0, 0, 0.85), [("", "all")]),
 ]
 
 AZIMUTH = {"arc-projector": 3, "command-relay": 18}

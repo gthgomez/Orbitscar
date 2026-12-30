@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { cameraCenter } from "../src/state/game-session.js";
+import { cameraCenter, cameraZoom } from "../src/state/game-session.js";
 
 export const ARENA = { width: 1200, height: 800 };
 
@@ -57,10 +57,10 @@ export async function navTo(page: Page, mode: "colony" | "targets" | "army"): Pr
   await expect(page.locator(".shell")).toHaveAttribute("data-authority-busy", "false");
 }
 
-/** Canvas mapping: camera centers on cameraCenter() (offset away from the DOM panel) and zooms to fit; match scene.ts behavior. */
+/** Canvas mapping: panel-aware cameraZoom/cameraCenter from game-session (colony mode); match scene.ts behavior. */
 export function worldToScreen(viewport: { width: number; height: number }, world: { x: number; y: number }): { x: number; y: number } {
-  const zoom = Math.max(0.55, Math.min(1.5, Math.min(viewport.width / ARENA.width, viewport.height / ARENA.height)));
-  const center = cameraCenter(viewport.width);
+  const zoom = cameraZoom(viewport.width, viewport.height, "colony");
+  const center = cameraCenter(viewport.width, viewport.height, "colony");
   return {
     x: (world.x - center.x) * zoom + viewport.width / 2,
     y: (world.y - center.y) * zoom + viewport.height / 2,

@@ -107,6 +107,19 @@ describe("first-session UI and scouting", () => {
     expect(glassHtml).toContain("Arc Projector (260) outranges Line Riggers (34)");
   });
 
+  it("shows a sticky placement bar with confirm/cancel only while placement is armed", () => {
+    const colony = createColony("placing", content);
+    const unarmed = render({ colony, session: createGameSession() });
+    expect(unarmed).not.toContain("placement-bar");
+    const armed = render({ colony, session: createGameSession(), buildMode: "arc_projector" });
+    expect(armed).toContain("placement-bar");
+    expect(armed).toContain("Placing Arc Projector");
+    expect(armed).toContain("Alloy 80");
+    expect(armed).toContain("260 range from its NW mount");
+    expect(armed).toContain('data-action="confirm-placement"');
+    expect(armed).toContain('data-action="cancel-placement"');
+  });
+
   it("shows event-derived casualties, disabled defenses, and salvage during a live attack", () => {
     const fixture = JSON.parse(readFileSync(resolve("fixtures/battle_fixture.json"), "utf8"));
     const base = parseOrbitscarBattleScenario(fixture, content);

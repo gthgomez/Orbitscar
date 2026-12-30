@@ -16,14 +16,45 @@ export const zonePositions: Record<Zone, OrbitscarPosition> = {
 };
 
 /**
- * Camera center offset so the DOM command panel (left side on wide screens,
- * bottom sheet on narrow screens) does not hide the colony core or the
- * western approach. Pure and shared with the browser tests so their
- * world-to-screen taps stay matched to the live camera.
+ * Panel-aware camera framing (First Light 2.0 P5). The DOM panel overlays the
+ * canvas (left column on wide screens, shallow bottom tray on narrow ones), so
+ * the fit zoom and center are computed for the *visible* canvas region beside
+ * the panel instead of the full viewport — the whole arena stays reachable
+ * without hiding the relay, placement preview, or western approach behind the
+ * panel. Pure and shared with the browser tests so their world-to-screen taps
+ * stay matched to the live camera.
+ *
+ * Panel widths mirror style.css: content 450px (+ margins) in colony modes,
+ * content.wide 540px (+ margins) in battle/report modes on wide screens.
  */
-export function cameraCenter(width: number): OrbitscarPosition {
-  if (width >= 760) return { x: 600 - 170, y: 400 };
-  return { x: 600, y: 400 + 120 };
+export function panelWidthForMode(width: number, mode: GameMode): number {
+  if (width < 760) return 0;
+  return (mode === "battle" || mode === "report" ? 540 : 450) + 42;
+}
+
+export function cameraZoom(width: number, height: number, mode: GameMode = "colony"): number {
+  if (width < 760) {
+    // Phone: keep the old readability floor (fit-width would shrink units to
+    // unreadable tokens); the arena pans horizontally, relay stays centered.
+    return Math.max(0.55, Math.min(1.5, Math.min(width / 1200, height / 800)));
+  }
+  const visibleWidth = Math.max(320, width - panelWidthForMode(width, mode));
+  return Math.min(1.5, Math.max(0.35, Math.min(visibleWidth / 1200, height / 800)));
+}
+
+export function cameraCenter(width: number, height: number = 800, mode: GameMode = "colony"): OrbitscarPosition {
+  const zoom = cameraZoom(width, height, mode);
+  if (width >= 760) {
+    // Center the arena in the visible region right of the panel.
+    return { x: 600 - (panelWidthForMode(width, mode) / 2) / zoom, y: 400 };
+  }
+  // Phone: center the arena in the band between the slim top strip (~96px)
+  // and the shallow bottom tray (~36% of height), computed from the live
+  // camera projection rather than a fixed pixel guess.
+  const topStrip = 96;
+  const trayBottom = height * 0.38 + 24;
+  const bandCenter = (topStrip + (height - trayBottom)) / 2;
+  return { x: 600, y: 400 - (bandCenter - height / 2) / zoom };
 }
 
 export type ApproachStructure = { id: string; buildingId: string; position: OrbitscarPosition; level?: number };

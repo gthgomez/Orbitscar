@@ -18,8 +18,8 @@
         192,
         192
       ],
-      "bytes": 3922,
-      "sha256": "544ec4173d05589cc08dd7fd637a1a92e1e6e2a75a37b7647839102565297811",
+      "bytes": 4349,
+      "sha256": "7f93930f844709de9101877b1a0865648cc435c8aa6f0bfad485bfef44318ca1",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"
@@ -34,8 +34,8 @@
         192,
         192
       ],
-      "bytes": 4472,
-      "sha256": "822d6bef84cf5f704880670ae10f6bb0c56a419d88b8352f688d03fd10380d6a",
+      "bytes": 4847,
+      "sha256": "652be417f49343c82c3b9d2e5353381a3ed6af2e10f1b602f013916a0f039956",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"
@@ -50,8 +50,8 @@
         192,
         192
       ],
-      "bytes": 6448,
-      "sha256": "7ced8380f4d3670ec4f82d0a7cb530fb83882c0db048886b596a309f2276c63f",
+      "bytes": 7396,
+      "sha256": "77fb638842db3bff9ea152e5132cd587e6091ed0568396a1ea1d146e777237d5",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"
@@ -66,8 +66,8 @@
         192,
         192
       ],
-      "bytes": 5680,
-      "sha256": "6b353054ed4f8c226e4790aca2cd79bd2ed184bfd7cd84bce15242bc37ac9816",
+      "bytes": 6468,
+      "sha256": "83b7a30887ae08c2d7274e18b572679842960830eb6b191e882981e48b91cdd9",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"
@@ -82,8 +82,8 @@
         192,
         192
       ],
-      "bytes": 5940,
-      "sha256": "cfafcb823261c22e02fec280f13235548e52b22c62439e5661b8d87b0769cc52",
+      "bytes": 6296,
+      "sha256": "9b938cb7c5b6f92acbac6c429ec1cd647c959900aac3d50e8993e05138b0ae3f",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"
@@ -98,8 +98,8 @@
         192,
         192
       ],
-      "bytes": 4305,
-      "sha256": "ba49c364bd761230600e035461f5850ac04b4fa08a845345e561c3b4263aa1cf",
+      "bytes": 5518,
+      "sha256": "2d1f8ec61413cb86020d9c5ab39fbdd7cefba72b793f60576a89382432eb35c8",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"
@@ -114,8 +114,8 @@
         192,
         192
       ],
-      "bytes": 4271,
-      "sha256": "751c6cbda914577c79797b70d9038ec6ae4d94e70454c5b2e1e6a516014e138e",
+      "bytes": 5537,
+      "sha256": "c2e61d751267249c85840883b93fdf84ebc0943dd446a3e8abfe24f7029d238b",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"
@@ -130,8 +130,8 @@
         192,
         192
       ],
-      "bytes": 5947,
-      "sha256": "a37cc42f5d7801d0980980af88b9e43f6643beb36c6891007a2ca56ef688da71",
+      "bytes": 6680,
+      "sha256": "9fb2febc3a7df6863e6063484b959b197eb9517439ee8694528c300eee0f4a36",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"
@@ -146,8 +146,8 @@
         192,
         192
       ],
-      "bytes": 5872,
-      "sha256": "3d659c7ed1faad09cfae618b9ea58fefde27c436f0d424d90a871f8695b441ba",
+      "bytes": 6570,
+      "sha256": "484bdc269db009a0617870ee0776091e40ef8719573cf18631a0ff5dec5a7e3a",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"
@@ -162,8 +162,8 @@
         192,
         192
       ],
-      "bytes": 4880,
-      "sha256": "bf59c75deb01e8dfdbdeef1cda4cb6cbf8c43020fefb70793e6caa4b757772ef",
+      "bytes": 5741,
+      "sha256": "c31ffbb1e28fd7eff0528453702b4d36ff3c4f4e19b921aafef998c40e77fd21",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"
@@ -178,8 +178,8 @@
         192,
         192
       ],
-      "bytes": 4452,
-      "sha256": "eb9ce372f9182fb130f15a087bcdfe1038bf642252d0a071a79b6b8af79a2246",
+      "bytes": 5142,
+      "sha256": "dca652064885eb388a76e53b8c37332004ae633d61f4ac57a1fc4660647b58b5",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"
@@ -194,8 +194,8 @@
         192,
         192
       ],
-      "bytes": 4383,
-      "sha256": "aa003b3b9f47478885a5f06caabfc52df7c9f0056434abe5c27203e1f516289a",
+      "bytes": 5133,
+      "sha256": "0e9e57124f41dbcfa6c2dc1b7d4adb8bd1fbdf420b036085c8b174ce6f43985c",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"
@@ -210,8 +210,8 @@
         192,
         192
       ],
-      "bytes": 4352,
-      "sha256": "0d8c5d01691c7c6971bd828a54ff01721d1850fbc0dfea914b04f87f50c9f15a",
+      "bytes": 5093,
+      "sha256": "bd986339df01ca9edb60c0ad258f22350d1c830fd57378087902a4807556c18a",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"
@@ -226,8 +226,8 @@
         192,
         192
       ],
-      "bytes": 5656,
-      "sha256": "674a1ad8014817f076f7cb03bb4a2991c2ea4480e0acd6934f180816527fff2d",
+      "bytes": 6636,
+      "sha256": "40f2e2c651a48350699d2cc31cb18b6acdfbb5aafa9caff2aae4221fd83dccba",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"
@@ -242,8 +242,8 @@
         192,
         192
       ],
-      "bytes": 3491,
-      "sha256": "d271b663ec4bd110094ca7965dbe18aec86be0f4c6c7d9c531fffe86a9aa803e",
+      "bytes": 3487,
+      "sha256": "310b17fd2cc2b23961e072bfccaff06ba2028c2d0c0870a7e7d59ca7bc8f6fc6",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"
@@ -258,8 +258,8 @@
         192,
         192
       ],
-      "bytes": 4112,
-      "sha256": "e4ad87f96d97a59bfadfa88b89bf0bb38739d805d8275a8fb4c2feae89bded29",
+      "bytes": 4419,
+      "sha256": "3004275e4634251d43b544c114a8407a10ecd2eee4d8d02d702aafed2d2902f8",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"
@@ -274,8 +274,8 @@
         192,
         192
       ],
-      "bytes": 4073,
-      "sha256": "0f02530c52c0c84f8d5ee94b1f62502352291209319f1c2989cb132c63bf675d",
+      "bytes": 4277,
+      "sha256": "c065de0f5f677f1ad5195f7a1a3c3ec6afcb200f9a5da1ca1232cf9667d7334b",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"
@@ -290,8 +290,8 @@
         192,
         192
       ],
-      "bytes": 3888,
-      "sha256": "ca5e8a8aa11355956ae840cbe06644eeb9c21f31e5c2def44a57e058360781fc",
+      "bytes": 4258,
+      "sha256": "d33261e0b244bd529bdb911d0acc1326e3a5218d63766dcd696bc4ef2560703a",
       "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
       "licenseStatus": "project-owned-proprietary",
       "replacementStatus": "replaceable"

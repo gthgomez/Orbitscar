@@ -8,12 +8,12 @@ button:hover, button:focus-visible { border-color: #8ee6d1; background: #183b45;
 button:disabled { cursor: not-allowed; opacity: .42; }
 .shell { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; pointer-events: none; }
 .topbar, .content { pointer-events: auto; }
-.topbar { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 9px 14px; border-bottom: 1px solid #27414c; background: rgba(8, 16, 24, .96); box-shadow: 0 10px 30px rgba(0, 0, 0, .28); }
+.topbar { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: calc(9px + env(safe-area-inset-top, 0px)) 14px 9px; border-bottom: 1px solid #27414c; background: rgba(8, 16, 24, .96); box-shadow: 0 10px 30px rgba(0, 0, 0, .28); }
 .brand { color: #8ee6d1; letter-spacing: .14em; font-weight: 900; white-space: nowrap; }
 .eyebrow, .muted { color: #829ba5; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
 .metrics { margin-left: auto; display: flex; gap: 14px; color: #cbdde1; font: 12px ui-monospace, monospace; white-space: nowrap; }
 .content { width: min(560px, calc(100% - 28px)); max-height: calc(100vh - 90px); margin: 14px; overflow: auto; align-self: flex-start; padding: 14px; border: 1px solid #27414c; border-radius: 6px; background: rgba(8, 16, 24, .94); box-shadow: 0 14px 40px rgba(0,0,0,.32); touch-action: pan-x pan-y; }
-.content.wide { width: min(760px, calc(100% - 28px)); }
+.content.wide { width: min(540px, calc(100% - 28px)); }
 .content h1 { margin: 0; font-size: 22px; letter-spacing: .04em; }
 .content h2 { margin: 20px 0 8px; color: #8ee6d1; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
 .content p { margin: 7px 0; color: #afc2c8; line-height: 1.45; }
@@ -97,4 +97,38 @@ button:disabled { cursor: not-allowed; opacity: .42; }
 .zone-exposure.selected { border-color: #8ee6d1; box-shadow: inset 0 0 0 1px #8ee6d1; }
 .zone-exposure .meta { display: block; margin-top: 2px; }
 .last-sortie, .recovery-card { margin-top: 12px; border-color: #8ee6d1; }
-@media (min-width: 761px) { .content { width: min(500px, calc(100% - 28px)); } }
+@media (min-width: 761px) { .content { width: min(450px, calc(100% - 28px)); } }
+/* Placement bar (ref 03 thumb tray): sticky at the top of the scrolling panel so
+   the armed module, its cost, and confirm/cancel stay reachable without hunting
+   through Colony operations. The ghost itself is drawn on the canvas. */
+.placement-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #8ee6d1; border-radius: 6px; background: rgba(10, 30, 36, .97); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.placement-bar > div { display: grid; gap: 1px; min-width: 0; }
+.placement-bar .meta { display: block; }
+.placement-bar .actions-row { display: flex; gap: 7px; flex: none; }
+@media (max-width: 760px) {
+  /* Phone hierarchy (ref 03): one slim resource strip on top, the world in the
+     middle, one shallow thumb tray at the bottom. Topbar metrics carry the live
+     resource balances, so the duplicate colony strip is hidden on phones. */
+  .topbar { flex-wrap: wrap; min-height: 44px; padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px; gap: 6px 8px; }
+  .topbar .brand { font-size: 15px; }
+  .topbar .eyebrow { display: none; }
+  .topbar .nav { flex-wrap: nowrap; margin-left: 0; }
+  .topbar .nav button { min-height: 30px; padding: 4px 8px; font-size: 11px; }
+  .readability-toggle { margin-left: 0; min-height: 30px; padding: 4px 8px; font-size: 11px; }
+  .metrics { order: 10; margin-left: auto; width: auto; font-size: 11px; }
+  .content, .content.wide { position: fixed; top: auto; bottom: 8px; left: 0; width: calc(100% - 16px); max-height: 38vh; margin: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .colony-resources { display: none; }
+  .content h1 { font-size: 19px; }
+  .content > .eyebrow { display: none; }
+  .content .card { padding: 9px; }
+  .content p { font-size: 13px; line-height: 1.35; }
+  .content h2 { margin: 12px 0 6px; }
+  .placement-bar { padding: 8px 10px; }
+  .placement-bar .meta { font-size: 11px; }
+}
+@media (min-width: 761px) and (max-height: 540px) {
+  /* Landscape phones / short windows: keep the strip slim and the panel reachable. */
+  .topbar { min-height: 44px; padding: 6px 12px; }
+  .topbar .eyebrow { display: none; }
+  .content { max-height: calc(100vh - 72px); }
+}
