@@ -1,28 +1,340 @@
 {
-  "version": 2,
-  "pack": "orbitscar-firstlight-v2",
-  "provenance": "Original hand-authored layered SVG art created for Project Orbitscar (First Light pass); no external image or game asset was used. No Blender, AGES, Inkscape or other authoring tool was available on the build host; sources are the editable SVG files in this directory. Every SVG declares explicit width/height attributes matching its viewBox — Phaser rasterizes dimension-less SVGs to black textures, which was the silent failure in the previous pack.",
+  "version": 3,
+  "pack": "orbitscar-first-light-2.0-blender-v3",
+  "provenance": "Buildings and starting units are Blender 4.2 Cycles sprite renders generated deterministically by scripts/blender/orbitscar_models.py (chunky bevelled primitives, ivory/slate/gunmetal/ochre/rust materials, turquoise+amber emission, upper-left sun key, orthographic camera on transparent film with shadow catcher). Animatable parts render as separate aligned layers: relay base/core, arc/scatter/snare base/head (camera target at the pivot), extractor piston frames, rigger/ram walker poses. PNGs are 192x192 palette-quantised exports (86 KB total); sources are the generation script plus the .blend masters it saves beside each render. Techniques follow AGES (gthgomez/gamedev PR #60, ages_blender/): part-visibility renders, recipe-hash manifest, and decoded-raster validation (scripts/validate-sprites.mjs). No external game asset was used. Commander portraits and backdrops remain hand-authored SVG.",
   "conventions": {
-    "pivot": "center of the canvas for buildings and units; structure position in simulation data is the top-left corner of the footprint rect",
-    "scale": "building art is drawn to fill its content footprint (cells of 40 world units, e.g. command_relay 3x3 = 120x120); unit art forward is up (-y) and sprites rotate toward their current target",
-    "palette": "cold worn metal and ceramic, warm work-light amber, restrained teal power signals, hostile red warnings"
+    "pivot": "canvas center; tracking-head layers are framed with the pivot at canvas center so in-plane sprite rotation yaws the head correctly",
+    "forward": "Blender models face -Y (toward the rest camera), i.e. down-screen in the sprite; scene rotation for these textures is atan2(dy,dx)-PI/2",
+    "scale": "building art fills its content footprint (40-unit cells); unit sprites rotate toward their current target"
   },
   "assets": [
-    { "assetId": "structure.command_relay.base.v2", "gameplayIds": ["command_relay"], "file": "command-relay.svg", "dimensions": [192, 192], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "structure.matter_extractor.base.v2", "gameplayIds": ["matter_extractor"], "file": "matter-extractor.svg", "dimensions": [128, 128], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "structure.drop_cradle.base.v2", "gameplayIds": ["drop_cradle"], "file": "drop-cradle.svg", "dimensions": [128, 128], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "structure.arc_projector.base.v2", "gameplayIds": ["arc_projector"], "file": "arc-projector.svg", "dimensions": [128, 128], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "structure.scatter_coil.base.v2", "gameplayIds": ["scatter_coil"], "file": "scatter-coil.svg", "dimensions": [96, 96], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "structure.snare_lattice.base.v2", "gameplayIds": ["snare_lattice"], "file": "snare-lattice.svg", "dimensions": [160, 96], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "unit.line_rigger.base.v2", "gameplayIds": ["line_rigger"], "file": "line-rigger.svg", "dimensions": [96, 96], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "unit.pulse_marksman.base.v2", "gameplayIds": ["pulse_marksman"], "file": "pulse-marksman.svg", "dimensions": [96, 96], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "unit.salvage_hauler.base.v2", "gameplayIds": ["salvage_hauler"], "file": "salvage-hauler.svg", "dimensions": [128, 96], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "unit.ram_walker.base.v2", "gameplayIds": ["ram_walker"], "file": "ram-walker.svg", "dimensions": [128, 128], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "unit.needle_drone.base.v2", "gameplayIds": ["needle_drone"], "file": "needle-drone.svg", "dimensions": [96, 96], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "effect.deployment_marker.base.v2", "gameplayIds": ["deployment_marker"], "file": "deployment-marker.svg", "dimensions": [160, 160], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "portrait.mara_voss.base.v2", "gameplayIds": ["mara_voss"], "file": "commander-mara-voss.svg", "dimensions": [128, 128], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "portrait.ion_kade.base.v2", "gameplayIds": ["ion_kade"], "file": "commander-ion-kade.svg", "dimensions": [128, 128], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "backdrop.colony.base.v2", "gameplayIds": ["colony"], "file": "backdrop-colony.svg", "dimensions": [1200, 800], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" },
-    { "assetId": "backdrop.hostile.base.v2", "gameplayIds": ["hostile_targets"], "file": "backdrop-hostile.svg", "dimensions": [1200, 800], "source": "hand-authored SVG", "licenseStatus": "project-owned-proprietary", "replacementStatus": "replaceable" }
+    {
+      "assetId": "blender.arc-projector-base.v3",
+      "gameplayIds": [
+        "arc_projector"
+      ],
+      "file": "arc-projector-base.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 3922,
+      "sha256": "544ec4173d05589cc08dd7fd637a1a92e1e6e2a75a37b7647839102565297811",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "blender.arc-projector-head.v3",
+      "gameplayIds": [
+        "arc_projector"
+      ],
+      "file": "arc-projector-head.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 4472,
+      "sha256": "822d6bef84cf5f704880670ae10f6bb0c56a419d88b8352f688d03fd10380d6a",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "blender.command-relay-base.v3",
+      "gameplayIds": [
+        "command_relay"
+      ],
+      "file": "command-relay-base.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 6448,
+      "sha256": "7ced8380f4d3670ec4f82d0a7cb530fb83882c0db048886b596a309f2276c63f",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "blender.command-relay-core.v3",
+      "gameplayIds": [
+        "command_relay"
+      ],
+      "file": "command-relay-core.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 5680,
+      "sha256": "6b353054ed4f8c226e4790aca2cd79bd2ed184bfd7cd84bce15242bc37ac9816",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "blender.drop-cradle.v3",
+      "gameplayIds": [
+        "drop_cradle"
+      ],
+      "file": "drop-cradle.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 5940,
+      "sha256": "cfafcb823261c22e02fec280f13235548e52b22c62439e5661b8d87b0769cc52",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "blender.line-rigger-pose-b.v3",
+      "gameplayIds": [
+        "line_rigger"
+      ],
+      "file": "line-rigger-pose-b.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 4305,
+      "sha256": "ba49c364bd761230600e035461f5850ac04b4fa08a845345e561c3b4263aa1cf",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "blender.line-rigger.v3",
+      "gameplayIds": [
+        "line_rigger"
+      ],
+      "file": "line-rigger.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 4271,
+      "sha256": "751c6cbda914577c79797b70d9038ec6ae4d94e70454c5b2e1e6a516014e138e",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "blender.matter-extractor-extended.v3",
+      "gameplayIds": [
+        "matter_extractor"
+      ],
+      "file": "matter-extractor-extended.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 5947,
+      "sha256": "a37cc42f5d7801d0980980af88b9e43f6643beb36c6891007a2ca56ef688da71",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "blender.matter-extractor.v3",
+      "gameplayIds": [
+        "matter_extractor"
+      ],
+      "file": "matter-extractor.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 5872,
+      "sha256": "3d659c7ed1faad09cfae618b9ea58fefde27c436f0d424d90a871f8695b441ba",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "blender.needle-drone.v3",
+      "gameplayIds": [
+        "needle_drone"
+      ],
+      "file": "needle-drone.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 4880,
+      "sha256": "bf59c75deb01e8dfdbdeef1cda4cb6cbf8c43020fefb70793e6caa4b757772ef",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "blender.pulse-marksman.v3",
+      "gameplayIds": [
+        "pulse_marksman"
+      ],
+      "file": "pulse-marksman.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 4452,
+      "sha256": "eb9ce372f9182fb130f15a087bcdfe1038bf642252d0a071a79b6b8af79a2246",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "blender.ram-walker-pose-b.v3",
+      "gameplayIds": [
+        "ram_walker"
+      ],
+      "file": "ram-walker-pose-b.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 4383,
+      "sha256": "aa003b3b9f47478885a5f06caabfc52df7c9f0056434abe5c27203e1f516289a",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "blender.ram-walker.v3",
+      "gameplayIds": [
+        "ram_walker"
+      ],
+      "file": "ram-walker.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 4352,
+      "sha256": "0d8c5d01691c7c6971bd828a54ff01721d1850fbc0dfea914b04f87f50c9f15a",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "blender.salvage-hauler.v3",
+      "gameplayIds": [
+        "salvage_hauler"
+      ],
+      "file": "salvage-hauler.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 5656,
+      "sha256": "674a1ad8014817f076f7cb03bb4a2991c2ea4480e0acd6934f180816527fff2d",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "blender.scatter-coil-base.v3",
+      "gameplayIds": [
+        "scatter_coil"
+      ],
+      "file": "scatter-coil-base.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 3491,
+      "sha256": "d271b663ec4bd110094ca7965dbe18aec86be0f4c6c7d9c531fffe86a9aa803e",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "blender.scatter-coil-head.v3",
+      "gameplayIds": [
+        "scatter_coil"
+      ],
+      "file": "scatter-coil-head.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 4112,
+      "sha256": "e4ad87f96d97a59bfadfa88b89bf0bb38739d805d8275a8fb4c2feae89bded29",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "blender.snare-lattice-base.v3",
+      "gameplayIds": [
+        "snare_lattice"
+      ],
+      "file": "snare-lattice-base.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 4073,
+      "sha256": "0f02530c52c0c84f8d5ee94b1f62502352291209319f1c2989cb132c63bf675d",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "blender.snare-lattice-head.v3",
+      "gameplayIds": [
+        "snare_lattice"
+      ],
+      "file": "snare-lattice-head.png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "bytes": 3888,
+      "sha256": "ca5e8a8aa11355956ae840cbe06644eeb9c21f31e5c2def44a57e058360781fc",
+      "source": "Blender 4.2 Cycles render from scripts/blender/orbitscar_models.py (deterministic; rebuild with headless blender)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "svg.commander-mara-voss.v3",
+      "gameplayIds": [],
+      "file": "commander-mara-voss.svg",
+      "source": "hand-authored layered SVG (First Light 2.0 v3 backdrop pass)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "svg.commander-ion-kade.v3",
+      "gameplayIds": [],
+      "file": "commander-ion-kade.svg",
+      "source": "hand-authored layered SVG (First Light 2.0 v3 backdrop pass)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "svg.deployment-marker.v3",
+      "gameplayIds": [],
+      "file": "deployment-marker.svg",
+      "source": "hand-authored layered SVG (First Light 2.0 v3 backdrop pass)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "svg.backdrop-colony.v3",
+      "gameplayIds": [],
+      "file": "backdrop-colony.svg",
+      "source": "hand-authored layered SVG (First Light 2.0 v3 backdrop pass)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    },
+    {
+      "assetId": "svg.backdrop-hostile.v3",
+      "gameplayIds": [],
+      "file": "backdrop-hostile.svg",
+      "source": "hand-authored layered SVG (First Light 2.0 v3 backdrop pass)",
+      "licenseStatus": "project-owned-proprietary",
+      "replacementStatus": "replaceable"
+    }
   ]
 }

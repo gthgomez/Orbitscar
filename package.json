@@ -12,8 +12,9 @@
     "test": "vitest run",
     "simulate": "tsx packages/simulation/src/cli.ts",
     "validate:content": "tsx packages/content/src/validate.ts",
+    "validate:sprites": "node scripts/validate-sprites.mjs",
     "build:web": "pnpm --filter @orbitscar/web build",
-    "check": "pnpm typecheck && pnpm typecheck:web && pnpm typecheck:server && pnpm validate:content && pnpm test && pnpm build:web",
+    "check": "pnpm typecheck && pnpm typecheck:web && pnpm typecheck:server && pnpm validate:content && pnpm validate:sprites && pnpm test && pnpm build:web",
     "test:browser": "playwright test",
     "evaluate": "tsx packages/evaluation/src/cli.ts",
     "trials": "tsx scripts/first-light-trials.ts"
