@@ -1,0 +1,10 @@
+__pycache__/
+*.blend*
+*.log
+assets/
+masters/
+rotating/
+runtime/
+tower-sockets.json
+spire/parts.json
+spire/wrecks.json

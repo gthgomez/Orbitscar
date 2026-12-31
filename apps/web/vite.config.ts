@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
 const localAuthorityProxy = {
@@ -9,6 +10,14 @@ const localAuthorityProxy = {
 };
 
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      input: {
+        classic: fileURLToPath(new URL("./index.html", import.meta.url)),
+        meridian: fileURLToPath(new URL("./meridian/index.html", import.meta.url)),
+      },
+    },
+  },
   server: { proxy: localAuthorityProxy },
   preview: { proxy: localAuthorityProxy },
 });

@@ -8,7 +8,17 @@ Project Orbitscar is an independent sci-fi strategy prototype, re-implemented se
 
 The working title is provisional and has not received trademark, domain, or store clearance.
 
-## Build a colony. Scout a relay. Commit a breach.
+## OrbitScar 3.0 · Meridian
+
+Start the web client with `pnpm --filter @orbitscar/web dev`. Select **Play Meridian 3.0** from Home colony or visit `/meridian/` on the Vite server. Scout Cinder Yard, choose the North gate and launch the six starting Riggers. Use **Inspect blast** in the report to see which vehicles took damage and why.
+
+Meridian runs solo and keeps a separate local colony. The original game remains at `/` with its existing saves and optional server profiles.
+
+[First battle, comparison frames and test instructions](docs/meridian/README.md) · [AGES and Blender sources](tools/meridian/README.md)
+
+[![Meridian's Kestrel Basin colony](docs/meridian/colony.webp)](docs/meridian/README.md)
+
+## Classic · Build a colony. Scout a relay. Commit a breach.
 
 [![Recorded gameplay preview — click to open the full clip](docs/showcase/preview.gif)](docs/showcase/gameplay.mp4)
 

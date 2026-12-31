@@ -8,6 +8,7 @@
     "@noble/hashes": "^2.0.1"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./meridian": "./src/meridian.ts"
   }
 }
