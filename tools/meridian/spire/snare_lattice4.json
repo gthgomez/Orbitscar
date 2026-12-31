@@ -1,0 +1,170 @@
+{
+ "snare_lattice4": {
+  "muzzle": [
+   0.5,
+   0.289688
+  ],
+  "ground": [
+   0.5,
+   0.679384
+  ],
+  "axis": [
+   0.5,
+   0.57629
+  ],
+  "discharge": [
+   [
+    0.5,
+    0.220615
+   ]
+  ],
+  "source": "master"
+ },
+ "snare_lattice4d1": {
+  "muzzle": [
+   0.5,
+   0.289688
+  ],
+  "ground": [
+   0.5,
+   0.679384
+  ],
+  "axis": [
+   0.5,
+   0.57629
+  ],
+  "discharge": [
+   [
+    0.5,
+    0.220615
+   ]
+  ],
+  "source": "master"
+ },
+ "snare_lattice4d2": {
+  "muzzle": [
+   0.5,
+   0.289688
+  ],
+  "ground": [
+   0.5,
+   0.679384
+  ],
+  "axis": [
+   0.5,
+   0.57629
+  ],
+  "discharge": [
+   [
+    0.5,
+    0.220615
+   ]
+  ],
+  "source": "master"
+ },
+ "snare_lattice4d3": {
+  "muzzle": [
+   0.5,
+   0.289688
+  ],
+  "ground": [
+   0.5,
+   0.679384
+  ],
+  "axis": [
+   0.5,
+   0.57629
+  ],
+  "discharge": [
+   [
+    0.5,
+    0.220615
+   ]
+  ],
+  "source": "master"
+ },
+ "snare_lattice4d4": {
+  "muzzle": [
+   0.5,
+   0.289688
+  ],
+  "ground": [
+   0.5,
+   0.679384
+  ],
+  "axis": [
+   0.5,
+   0.57629
+  ],
+  "discharge": [
+   [
+    0.5,
+    0.220615
+   ]
+  ],
+  "source": "master"
+ },
+ "snare_lattice4d5": {
+  "muzzle": [
+   0.5,
+   0.289688
+  ],
+  "ground": [
+   0.5,
+   0.679384
+  ],
+  "axis": [
+   0.5,
+   0.57629
+  ],
+  "discharge": [
+   [
+    0.5,
+    0.220615
+   ]
+  ],
+  "source": "master"
+ },
+ "snare_lattice4d6": {
+  "muzzle": [
+   0.5,
+   0.289688
+  ],
+  "ground": [
+   0.5,
+   0.679384
+  ],
+  "axis": [
+   0.5,
+   0.57629
+  ],
+  "discharge": [
+   [
+    0.5,
+    0.220615
+   ]
+  ],
+  "source": "master"
+ },
+ "snare_lattice4d7": {
+  "muzzle": [
+   0.5,
+   0.289688
+  ],
+  "ground": [
+   0.5,
+   0.679384
+  ],
+  "axis": [
+   0.5,
+   0.57629
+  ],
+  "discharge": [
+   [
+    0.5,
+    0.220615
+   ]
+  ],
+  "source": "master"
+ }
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>OrbitScar 3.0 • Meridian</title>
+  </head>
+  <body>
+    <canvas aria-label="Meridian colony and battlefield"></canvas>
+    <header></header>
+    <div id="tips"></div>
+    <aside>
+      <button data-a="in" aria-label="Zoom in">+</button
+      ><button data-a="center" aria-label="Center view">◎</button
+      ><button data-a="out" aria-label="Zoom out">−</button
+      ><button
+        title="Toggle battle sound"
+        aria-label="Enable sound"
+        aria-pressed="false"
+        data-a="sound"
+      >
+        SFX
+      </button>
+    </aside>
+    <div id="status"></div>
+    <div id="dock" class="glass"></div>
+    <footer class="glass"></footer>
+    <div id="dialog"></div>
+    <div role="status" id="alert">Loading Kestrel Basin…</div>
+    <script type="module" src="/src/meridian/game.js"></script>
+  </body>
+</html>

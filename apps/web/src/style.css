@@ -90,3 +90,17 @@ button:disabled { cursor: not-allowed; opacity: .42; }
   .content, .content.wide { position: fixed; top: auto; bottom: 8px; left: 0; width: calc(100% - 16px); max-height: 48vh; margin: 8px; }
 }
 .low-effects .meter i { transition: none; }
+
+.meridian-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #7af2dd;
+  border-radius: 8px;
+  color: #7af2dd;
+  background: #113038;
+  font-weight: 700;
+  text-decoration: none;
+}
+.meridian-link:hover, .meridian-link:focus-visible { color: #071d27; background: #7af2dd; }
